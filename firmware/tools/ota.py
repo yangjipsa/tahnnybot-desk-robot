@@ -4,7 +4,7 @@ same Wi-Fi as the robot.
 
     python3 tools/ota.py                        # newest build/xiao_face.bin, finds the robot by mDNS
     python3 tools/ota.py path/to/xiao_face.bin  # a given file
-    python3 tools/ota.py --gh                   # download xiao_face.bin from the GitHub release "fw-latest" (needs gh)
+    python3 tools/ota.py --gh                   # download xiao_face.bin from the latest GitHub release (needs gh)
     python3 tools/ota.py --host tahnnybot-xxxx  # pick the robot when several are on the network
 
 Flow: main app (/status app=main) -> POST /updater -> the robot reboots into the updater (factory partition)
@@ -72,13 +72,13 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("bin", nargs="?", default=DEFAULT_BIN)
     ap.add_argument("--host", help="tahnnybot-xxxx (without .local)")
-    ap.add_argument("--gh", action="store_true", help="download xiao_face.bin from GitHub release fw-latest")
+    ap.add_argument("--gh", action="store_true", help="download xiao_face.bin from the latest GitHub release")
     a = ap.parse_args()
 
     path = a.bin
     if a.gh:
         d = tempfile.mkdtemp(prefix="tahnny_ota_")
-        subprocess.run(["gh", "release", "download", "fw-latest", "-R", os.environ.get("TAHNNY_REPO", "yangjipsa/tahnnybot-desk-robot"),
+        subprocess.run(["gh", "release", "download", "-R", os.environ.get("TAHNNY_REPO", "yangjipsa/tahnnybot-desk-robot"),
                         "-p", "xiao_face.bin", "-D", d], check=True)
         path = os.path.join(d, "xiao_face.bin")
     data = open(path, "rb").read()
