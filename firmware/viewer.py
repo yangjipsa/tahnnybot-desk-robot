@@ -103,7 +103,7 @@ def handle_line(line):
             print(text, flush=True)
 
 
-PAGE = """<!doctype html><html lang="ko"><head><meta charset="utf-8">
+PAGE = """<!doctype html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>TahnnyBot Viewer</title><style>
 :root{--bg:#000;--fg:#f2f2f2;--card:#0c0c0c;--mut:#8c8c8c;--acc:#fff;--bd:#262626;color-scheme:dark}
@@ -121,16 +121,16 @@ pre{margin:0;height:420px;overflow:auto;font:12px/1.45 ui-monospace,Menlo,monosp
 .legend{color:var(--mut);font-size:13px;margin-top:8px}
 </style></head><body><main>
 <section class="card"><img id="v" src="/stream" alt="camera">
-<div class="row"><button class="p" onclick="cmd('e')">얼굴 등록</button>
-<button onclick="if(confirm('등록된 얼굴을 모두 지울까요?'))cmd('c')">전체 삭제</button><span id="st"></span></div>
+<div class="row"><button class="p" onclick="cmd('e')">Enroll face</button>
+<button onclick="if(confirm('Delete all enrolled faces?'))cmd('c')">Delete all</button><span id="st"></span></div>
 <div class="row" id="faces"></div>
-<div class="row"><input id="q" placeholder="TahnnyBot에게 질문" style="flex:1;min-width:0;font:inherit;padding:8px 10px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--fg)" onkeydown="if(event.key==='Enter')ask()"><label style="display:flex;gap:4px;align-items:center;white-space:nowrap"><input type="checkbox" id="photo">사진과 함께</label><button class="p" onclick="ask()">질문</button></div>
-<div class="row" id="photorow" style="display:none"><span>LLM에 보낸 사진</span><img id="ph" style="width:160px;aspect-ratio:4/3"></div>
-<div class="row"><span>Wi-Fi</span><button onclick="fetch('/net?c=SETUP',{method:'POST'})">설정 모드</button><button onclick="fetch('/net?c=NET',{method:'POST'})">상태 로그</button></div>
-<div class="row"><span>추적</span><button onclick="line('@TRACK on')">켜기</button><button onclick="line('@TRACK off')">끄기</button><button onclick="line('@TRACK center')">정면</button><button onclick="line('@TRACK yaw -1')">몸통 방향 ↺</button><button onclick="line('@TRACK yaw 1')">몸통 방향 ↻</button><button onclick="line('@TRACK pitch -1')">끄덕 방향 ↺</button><button onclick="line('@TRACK pitch 1')">끄덕 방향 ↻</button><button onclick="line('@TRACK roll -1')">갸웃 방향 ↺</button><button onclick="line('@TRACK roll 1')">갸웃 방향 ↻</button><button onclick="line('@TRACK roll 0')">갸웃 끄기</button><button onclick="line('@TRACK')">상태</button></div>
-<div class="row"><input id="raw" placeholder="명령 (예: @TRACK gain 0.6)" style="flex:1;min-width:0;font:inherit;padding:8px 10px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--fg)" onkeydown="if(event.key==='Enter'){line(this.value);this.value=''}"><button onclick="const r=document.getElementById('raw');line(r.value);r.value=''">보내기</button></div>
-<div class="row"><span>스타일</span><button onclick="fetch('/style?s=night',{method:'POST'})">검은 얼굴</button><button onclick="fetch('/style?s=retro',{method:'POST'})">레트로</button><button onclick="fetch('/style?s=book',{method:'POST'})">흰 얼굴</button></div>
-<div class="legend">박스 색: 노랑 = 검출(등록 없음) · 초록 = 등록된 얼굴 · 빨강 = 모르는 얼굴</div></section>
+<div class="row"><input id="q" placeholder="Ask TahnnyBot" style="flex:1;min-width:0;font:inherit;padding:8px 10px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--fg)" onkeydown="if(event.key==='Enter')ask()"><label style="display:flex;gap:4px;align-items:center;white-space:nowrap"><input type="checkbox" id="photo">with photo</label><button class="p" onclick="ask()">Ask</button></div>
+<div class="row" id="photorow" style="display:none"><span>Photo sent to the LLM</span><img id="ph" style="width:160px;aspect-ratio:4/3"></div>
+<div class="row"><span>Wi-Fi</span><button onclick="fetch('/net?c=SETUP',{method:'POST'})">Setup mode</button><button onclick="fetch('/net?c=NET',{method:'POST'})">Status log</button></div>
+<div class="row"><span>Tracking</span><button onclick="line('@TRACK on')">On</button><button onclick="line('@TRACK off')">Off</button><button onclick="line('@TRACK center')">Centre</button><button onclick="line('@TRACK yaw -1')">Yaw dir ↺</button><button onclick="line('@TRACK yaw 1')">Yaw dir ↻</button><button onclick="line('@TRACK pitch -1')">Nod dir ↺</button><button onclick="line('@TRACK pitch 1')">Nod dir ↻</button><button onclick="line('@TRACK roll -1')">Tilt dir ↺</button><button onclick="line('@TRACK roll 1')">Tilt dir ↻</button><button onclick="line('@TRACK roll 0')">Tilt off</button><button onclick="line('@TRACK')">Status</button></div>
+<div class="row"><input id="raw" placeholder="Command (e.g. @TRACK gain 0.6)" style="flex:1;min-width:0;font:inherit;padding:8px 10px;border-radius:8px;border:1px solid var(--bd);background:var(--bg);color:var(--fg)" onkeydown="if(event.key==='Enter'){line(this.value);this.value=''}"><button onclick="const r=document.getElementById('raw');line(r.value);r.value=''">Send</button></div>
+<div class="row"><span>Style</span><button onclick="fetch('/style?s=night',{method:'POST'})">Black face</button><button onclick="fetch('/style?s=retro',{method:'POST'})">Retro</button><button onclick="fetch('/style?s=book',{method:'POST'})">White face</button></div>
+<div class="legend">Box colour: yellow = detected (no one enrolled) · green = enrolled face · red = unknown face</div></section>
 <section class="card"><pre id="log"></pre></section></main>
 <script>
 function cmd(c){fetch('/cmd?c='+c,{method:'POST'})}
@@ -138,9 +138,9 @@ function line(t){if(t&&t.trim())fetch('/line',{method:'POST',body:t.trim()})}
 function ask(){const q=document.getElementById('q');if(!q.value.trim())return;fetch('/ask',{method:'POST',body:q.value,headers:document.getElementById('photo').checked?{'X-Photo':'1'}:{}});q.value=''}
 let lastPhoto=0;
 const EMO=['._.',':)','^^',';)','><','ㅠㅠ','-_-',':O','zZ',':3',':~'];
-EMO.forEach(e=>{const b=document.createElement('button');b.textContent=e;b.title='LCD에 3초간 표시';b.onclick=()=>fetch('/face?e='+encodeURIComponent(e),{method:'POST'});document.getElementById('faces').appendChild(b)});
+EMO.forEach(e=>{const b=document.createElement('button');b.textContent=e;b.title='Show on the LCD for 3 s';b.onclick=()=>fetch('/face?e='+encodeURIComponent(e),{method:'POST'});document.getElementById('faces').appendChild(b)});
 async function tick(){try{const r=await fetch('/status');const j=await r.json();
-document.getElementById('st').textContent=j.age<2?('수신 중 · 프레임 '+j.seq):'영상 대기 중…';
+document.getElementById('st').textContent=j.age<2?('Receiving · frame '+j.seq):'Waiting for video…';
 if(j.photo_seq&&j.photo_seq!==lastPhoto){lastPhoto=j.photo_seq;document.getElementById('ph').src='/ask_photo.jpg?'+j.photo_seq;document.getElementById('photorow').style.display='flex'}
 const p=document.getElementById('log');const b=p.scrollTop+p.clientHeight>=p.scrollHeight-5;
 p.textContent=j.log.join('\\n');if(b)p.scrollTop=p.scrollHeight;}catch(e){}}

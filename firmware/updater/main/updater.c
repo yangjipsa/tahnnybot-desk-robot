@@ -147,20 +147,20 @@ static void wifi_start(void)
 
 // ---------------- HTTP ----------------
 static const char PAGE[] =
-    "<!doctype html><html lang=ko><head><meta charset=utf-8><meta name=viewport content='width=device-width'>"
-    "<title>TahnnyBot 업데이트</title><style>body{background:#000;color:#eee;font:16px system-ui;max-width:480px;"
+    "<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content='width=device-width'>"
+    "<title>TahnnyBot update</title><style>body{background:#000;color:#eee;font:16px system-ui;max-width:480px;"
     "margin:auto;padding:16px}button{padding:10px;width:100%%;font:inherit}</style></head><body>"
-    "<h2>TahnnyBot 업데이트 모드</h2><p>%s<br>현재 본 펌웨어: %s</p>"
-    "<input type=file id=f accept='.bin'><p><button onclick=up()>올리기</button></p><p id=s></p>"
+    "<h2>TahnnyBot update mode</h2><p>%s<br>Current main firmware: %s</p>"
+    "<input type=file id=f accept='.bin'><p><button onclick=up()>Upload</button></p><p id=s></p>"
     "<script>async function up(){const f=document.getElementById('f').files[0],s=document.getElementById('s');"
-    "if(!f)return;s.textContent='올리는 중… ('+(f.size/1048576).toFixed(1)+' MB)';"
+    "if(!f)return;s.textContent='Uploading… ('+(f.size/1048576).toFixed(1)+' MB)';"
     "try{const r=await fetch('/ota',{method:'POST',body:f});s.textContent=await r.text()}"
-    "catch(e){s.textContent='실패: '+e}}</script></body></html>";
+    "catch(e){s.textContent='Failed: '+e}}</script></body></html>";
 
 static esp_err_t page_get(httpd_req_t *req)
 {
     esp_app_desc_t d;
-    char ver[64] = "없음";
+    char ver[64] = "none";
     if (main_valid(&d)) snprintf(ver, sizeof(ver), "%s (%s)", d.version, d.date);
     static char out[sizeof(PAGE) + 160];
     snprintf(out, sizeof(out), PAGE, why, ver);
@@ -225,7 +225,7 @@ static esp_err_t ota_post(httpd_req_t *req)
     }
     err = esp_ota_set_boot_partition(ota0);
     ESP_LOGI(TAG, "upload ok, boot main (%s)", esp_err_to_name(err));
-    httpd_resp_sendstr(req, "업로드 완료 - 다시 켜집니다");
+    httpd_resp_sendstr(req, "Upload complete - restarting");
     vTaskDelay(pdMS_TO_TICKS(500));
     esp_restart();
     return ESP_OK;
@@ -294,11 +294,11 @@ void app_main(void)
     bool valid = main_valid(&d);
 
     int64_t wait = LONG_WAIT_US;
-    if (requested) strcpy(why, "본 펌웨어가 업데이트를 요청함");
-    else if (button) strcpy(why, "버튼을 누른 채 켜짐 (복구)");
-    else if (rolled_back) strcpy(why, "새 펌웨어가 바로 꺼져서 되돌아옴");
-    else if (!valid) strcpy(why, "본 펌웨어 없음");
-    else strcpy(why, "USB로 올린 뒤 첫 부팅"), wait = SHORT_WAIT_US;
+    if (requested) strcpy(why, "the main firmware asked for an update");
+    else if (button) strcpy(why, "powered on with the button held (recovery)");
+    else if (rolled_back) strcpy(why, "the new firmware stopped right away and was rolled back");
+    else if (!valid) strcpy(why, "no main firmware");
+    else strcpy(why, "first boot after a USB flash"), wait = SHORT_WAIT_US;
     ESP_LOGI(TAG, "TahnnyBot updater %s: %s; main app %s; waiting %d s for an upload", esp_app_get_description()->version,
              why, valid ? d.version : "(none)", (int)(wait / 1000000));
 

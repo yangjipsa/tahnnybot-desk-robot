@@ -445,7 +445,7 @@ extern "C" void app_main(void)
                 recognizer->clear_all_feats();
                 last_id = -1;
                 ESP_LOGI(TAG, "CLEARED all enrolled faces");
-                eye_show_text("등록한 얼굴을\n모두 지웠어요", "._.");
+                eye_show_text("All enrolled\nfaces deleted", "._.");
             }
         }
 
@@ -507,7 +507,7 @@ extern "C" void app_main(void)
             pressed_since = now;
         } else if (now - pressed_since > 5000000) { // long press -> Wi-Fi setup mode
             pressed_since = INT64_MAX / 2;
-            eye_show_text("Wi-Fi 설정 모드로\n바꿉니다", ":O");
+            eye_show_text("Switching to\nWi-Fi setup", ":O");
             ESP_LOGW(TAG, "switch held 5 s (BOOT %d, SW2 %d) -> Wi-Fi setup mode", gpio_get_level(BOOT_BUTTON), gpio_get_level(SHUTTER_SW));
             net_enter_setup();
         }
@@ -523,7 +523,7 @@ extern "C" void app_main(void)
         std::vector<uint8_t> main_color = COLOR_YELLOW; // yellow = detected, nobody enrolled
 
         if (!main_face) {
-            if (enroll_req) eye_show_text("얼굴이 안 보여요\n카메라를 봐 주세요", "._.");
+            if (enroll_req) eye_show_text("I can't see a face\nLook at the camera", "._.");
             last_id = -1;
             eye_set_mood(now - last_face_us > SLEEPY_AFTER_US ? EyeMood::Sleepy : EyeMood::Idle);
         } else {
@@ -584,11 +584,11 @@ extern "C" void app_main(void)
                          recognizer->get_num_feats());
                 char msg[64];
                 if (r == ESP_OK) {
-                    snprintf(msg, sizeof(msg), "얼굴 등록 완료\n모두 %d개", recognizer->get_num_feats());
+                    snprintf(msg, sizeof(msg), "Face enrolled\n%d in total", recognizer->get_num_feats());
                     eye_show_text(msg, ":3");
                     beep(2);
                 } else {
-                    eye_show_text("등록 실패\n다시 해 주세요", "ㅠㅠ");
+                    eye_show_text("Enrolment failed\nPlease try again", "ㅠㅠ");
                 }
                 vTaskDelay(pdMS_TO_TICKS(800)); // debounce / avoid enrolling many times
             } else if (recognizer->get_num_feats() > 0) {

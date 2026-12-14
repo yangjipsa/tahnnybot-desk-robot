@@ -102,7 +102,7 @@ static void detect_task(void *)
                 rec = (uint8_t *)heap_caps_malloc(rec_cap, MALLOC_CAP_SPIRAM);
                 if (!rec) continue;
                 // Owner 2026-11-21: "Tahnny" is a plain question too; the model asks for a photo when the question is
-                // about what is in front of it ("이거 뭐야" -> need_photo -> countdown -> asked again with the photo).
+                // about what is in front of it ("what is this" -> need_photo -> countdown -> asked again with the photo).
                 with_photo = tahnny && TAHNNY_ALWAYS_PHOTO;
                 ESP_LOGI(TAG, "WAKE: %s -> listening for a question", tahnny ? "\"Tahnny\"" : "\"Jarvis\"");
                 eye_show(":O", REC_MAX_MS + 1000); // listening face + level ring: "talk now"

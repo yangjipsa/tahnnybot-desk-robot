@@ -4,7 +4,7 @@ Output: `face-recognition/main/tahnny.tflite` (streaming int8, 62 KB). Workspace
 **2026-09-28: `negative_datasets/` and `features_*` deleted (31 GB) at the owner's request.** Kept: env, clips, augmentation
 audio, trained model (3.9 GB). Before retraining: re-download the 4 negative sets from HF `kahrendt/microwakeword`
 (~9 GB zips, extract into `negative_datasets/`) and re-run `build_features.py` for both clip sets.
-Spelling `tonnie` = the pronunciation the owner picked ("터니/탄니"). Synthetic voices only (no recordings yet).
+Spelling `tonnie` = the pronunciation the owner picked ("Tonnie", close to the Korean name Tahn-i). Synthetic voices only (no recordings yet).
 
 ## Environment (`~/mww/env`, conda python 3.10)
 - microWakeWord (kahrendt, Apache-2.0) clone, `pip install -e`; torch/torchaudio **2.11** (2.14 torchaudio segfaults),

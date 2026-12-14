@@ -264,7 +264,7 @@ static void servo_task(void *)
 {
     int last[4] = {0, CENTRE, CENTRE, CENTRE};
     for (int tries = 0; !setup_servos(last); tries++) { // servo rail may come on later
-        if (tries == 3) eye_show_text("모터 응답 없음\nSW1 전원과\n선을 확인해 주세요", "._.");
+        if (tries == 3) eye_show_text("No reply from\nthe servos\nCheck SW1 power\nand the cables", "._.");
         vTaskDelay(pdMS_TO_TICKS(2000));
     }
     s_ready = true;

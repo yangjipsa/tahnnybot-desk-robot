@@ -250,7 +250,7 @@ static void settings_load()
     bool ok = nvs_open(NVS_NS, NVS_READONLY, &h) == ESP_OK;
     if (!ok) {
         strlcpy(cfg.provider, "gemini", sizeof(cfg.provider));
-        strlcpy(cfg.prompt, "너는 TahnnyBot이라는 책상 위의 작은 로봇이다. 한국어로 두세 문장, 80자 이내로 짧고 다정하게 답한다.",
+        strlcpy(cfg.prompt, "You are TahnnyBot, a small robot on a desk. Reply in the language the user speaks, in two or three short, friendly sentences.",
                 sizeof(cfg.prompt));
         return;
     }
@@ -371,7 +371,7 @@ static void on_wifi(void *, esp_event_base_t base, int32_t id, void *data)
         if (!shown) {
             shown = true;
             char msg[96];
-            snprintf(msg, sizeof(msg), "Wi-Fi 연결됨\n%s", slot_ssid(cur_slot));
+            snprintf(msg, sizeof(msg), "Wi-Fi connected\n%s", slot_ssid(cur_slot));
             eye_show_text(msg, ":)");
         }
     } else if (base == WIFI_EVENT && id == WIFI_EVENT_AP_STACONNECTED) {
@@ -398,7 +398,7 @@ static void start_setup_ap()
                   "or browse http://" AP_IP,
              (char *)ap.ap.ssid);
     char msg[128];
-    snprintf(msg, sizeof(msg), "Wi-Fi 설정 모드\n휴대폰으로\n%s\n접속 후 " AP_IP, (char *)ap.ap.ssid);
+    snprintf(msg, sizeof(msg), "Wi-Fi setup\nJoin\n%s\nwith a phone, open " AP_IP, (char *)ap.ap.ssid);
     eye_show_text(msg, "._.");
     if (any_wifi()) { // saved Wi-Fi exists (maybe just out of range): try it again later
         static esp_timer_handle_t t;
@@ -460,12 +460,12 @@ static void key_hint(char *out, size_t len, const char *key)
     if (!n) {
         out[0] = 0;
     } else {
-        snprintf(out, len, "저장됨 (…%s)", n > 4 ? key + n - 4 : "");
+        snprintf(out, len, "saved (…%s)", n > 4 ? key + n - 4 : "");
     }
 }
 
-static const char PAGE_HEAD[] = R"(<!doctype html><html lang="ko"><head><meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1"><title>TahnnyBot 설정</title><style>
+static const char PAGE_HEAD[] = R"(<!doctype html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1"><title>TahnnyBot settings</title><style>
 :root{--bg:#000;--fg:#f2f2f2;--card:#0c0c0c;--mut:#8c8c8c;--acc:#fff;--acc-fg:#000;--bd:#262626;color-scheme:dark}
 *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.45 -apple-system,system-ui,sans-serif}
 main{max-width:520px;margin:0 auto;padding:16px}h1{font-size:24px;margin:4px 0 2px;letter-spacing:.5px}.sub{color:var(--mut);font-size:14px;margin-bottom:14px}
@@ -478,10 +478,10 @@ textarea{min-height:90px}.hint{font-size:13px;color:var(--mut);margin-top:3px}
 </style></head><body><main>)";
 
 static const char PAGE_SCRIPT[] = R"(<script>
-async function scan(){const s=document.getElementById('scanbtn');s.textContent='검색 중…';
+async function scan(){const s=document.getElementById('scanbtn');s.textContent='Scanning…';
 try{const r=await fetch('/scan');const l=await r.json();const d=document.getElementById('ssids');d.innerHTML='';
 l.forEach(a=>{const o=document.createElement('option');o.value=a.ssid;d.appendChild(o)});
-s.textContent='찾음 '+l.length+'개';document.getElementById('ssid').focus()}catch(e){s.textContent='다시 검색'}}
+s.textContent='Found '+l.length;document.getElementById('ssid').focus()}catch(e){s.textContent='Scan again'}}
 </script></main></body></html>)";
 
 static esp_err_t page_get(httpd_req_t *req)
@@ -499,25 +499,25 @@ static esp_err_t page_get(httpd_req_t *req)
     int o = snprintf(page, PAGE_MAX, "%s<h1>TahnnyBot</h1><div class=\"sub\">%s · %s</div>"
                                      "<form method=\"post\" action=\"/save\">",
                      PAGE_HEAD, hostname,
-                     net_connected() ? "Wi-Fi 연결됨" : (setup_mode ? "설정 모드 (Wi-Fi 미연결)" : "Wi-Fi 연결 중"));
-    o += snprintf(page + o, PAGE_MAX - o, "<fieldset><legend>Wi-Fi (3개까지, 보이는 것 중 가장 센 곳에 연결)</legend>");
+                     net_connected() ? "Wi-Fi connected" : (setup_mode ? "Setup mode (Wi-Fi not connected)" : "Connecting to Wi-Fi"));
+    o += snprintf(page + o, PAGE_MAX - o, "<fieldset><legend>Wi-Fi (up to 3; the strongest one in range is used)</legend>");
     for (int i = 0; i < 3; i++) {
         static const char *sn[] = {"ssid", "ssid2", "ssid3"}, *pn[] = {"pass", "pass2", "pass3"};
         html_escape(esc, 3200, slot_ssid(i));
         o += snprintf(page + o, PAGE_MAX - o,
-                      "<label for=\"%s\">네트워크 %d 이름 (2.4GHz만 지원)</label><div class=\"row\"><input id=\"%s\" "
+                      "<label for=\"%s\">Network %d name (2.4 GHz only)</label><div class=\"row\"><input id=\"%s\" "
                       "name=\"%s\" list=\"ssids\" maxlength=\"32\" value=\"%s\" autocomplete=\"off\">%s</div>"
-                      "<label for=\"%s\">네트워크 %d 비밀번호</label><input id=\"%s\" name=\"%s\" type=\"password\" "
+                      "<label for=\"%s\">Network %d password</label><input id=\"%s\" name=\"%s\" type=\"password\" "
                       "maxlength=\"64\" placeholder=\"%s\">",
                       sn[i], i + 1, sn[i], sn[i], esc,
-                      i == 0 ? "<button type=\"button\" id=\"scanbtn\" class=\"ghost\" onclick=\"scan()\">검색</button>" : "",
-                      pn[i], i + 1, pn[i], pn[i], slot_pass(i)[0] ? "(저장된 비밀번호 유지)" : "");
+                      i == 0 ? "<button type=\"button\" id=\"scanbtn\" class=\"ghost\" onclick=\"scan()\">Scan</button>" : "",
+                      pn[i], i + 1, pn[i], pn[i], slot_pass(i)[0] ? "(keep the saved password)" : "");
     }
     o += snprintf(page + o, PAGE_MAX - o,
-                  "<datalist id=\"ssids\"></datalist><div class=\"hint\">같은 네트워크면 비밀번호를 비워 두어도 기존 것을 씁니다. "
-                  "네트워크를 지우려면 이름을 비우세요.</div></fieldset>");
+                  "<datalist id=\"ssids\"></datalist><div class=\"hint\">Leave the password empty to keep the saved one for the same network. "
+                  "Clear the name to remove a network.</div></fieldset>");
     o += snprintf(page + o, PAGE_MAX - o,
-                  "<fieldset><legend>LLM</legend><label for=\"provider\">사용할 LLM</label>"
+                  "<fieldset><legend>LLM</legend><label for=\"provider\">LLM provider</label>"
                   "<select id=\"provider\" name=\"provider\">"
                   "<option value=\"gemini\"%s>Gemini (Google)</option>"
                   "<option value=\"claude\"%s>Claude (Anthropic)</option>"
@@ -527,24 +527,24 @@ static esp_err_t page_get(httpd_req_t *req)
                   strcmp(cfg.provider, "openai") == 0 ? " selected" : "");
     struct {
         const char *id, *label, *hint;
-    } keys[] = {{"key_gemini", "Gemini API 키", hg}, {"key_claude", "Claude API 키", hc}, {"key_openai", "OpenAI API 키", ho}};
+    } keys[] = {{"key_gemini", "Gemini API key", hg}, {"key_claude", "Claude API key", hc}, {"key_openai", "OpenAI API key", ho}};
     for (auto &k : keys) {
         o += snprintf(page + o, PAGE_MAX - o,
                       "<label for=\"%s\">%s</label><input id=\"%s\" name=\"%s\" type=\"password\" maxlength=\"255\" "
                       "autocomplete=\"off\" placeholder=\"%s\">",
-                      k.id, k.label, k.id, k.id, k.hint[0] ? k.hint : "없음");
+                      k.id, k.label, k.id, k.id, k.hint[0] ? k.hint : "none");
     }
     html_escape(esc, 3200, cfg.model);
     o += snprintf(page + o, PAGE_MAX - o,
-                  "<div class=\"hint\">키 칸을 비워 두면 저장된 키를 유지합니다. 지우려면 <code>-</code> 한 글자를 입력하세요. "
-                  "사용 한도를 걸어 둔 키를 권장합니다.</div>"
-                  "<label for=\"model\">모델 이름 (비우면 기본값)</label><input id=\"model\" name=\"model\" maxlength=\"63\" "
+                  "<div class=\"hint\">Leave a key empty to keep the saved one. Enter a single <code>-</code> to delete it. "
+                  "A key with a spending limit is recommended.</div>"
+                  "<label for=\"model\">Model name (empty = default)</label><input id=\"model\" name=\"model\" maxlength=\"63\" "
                   "value=\"%s\" autocomplete=\"off\">",
                   esc);
     html_escape(esc, 3200, cfg.prompt);
     o += snprintf(page + o, PAGE_MAX - o,
-                  "<label for=\"prompt\">성격 (시스템 프롬프트)</label><textarea id=\"prompt\" name=\"prompt\" "
-                  "maxlength=\"1000\">%s</textarea></fieldset><button type=\"submit\">저장하고 재시작</button></form>%s",
+                  "<label for=\"prompt\">Personality (system prompt)</label><textarea id=\"prompt\" name=\"prompt\" "
+                  "maxlength=\"1000\">%s</textarea></fieldset><button type=\"submit\">Save and restart</button></form>%s",
                   esc, PAGE_SCRIPT);
     httpd_resp_set_type(req, "text/html; charset=utf-8");
     httpd_resp_set_hdr(req, "Cache-Control", "no-store");
@@ -637,9 +637,9 @@ static esp_err_t save_post(httpd_req_t *req)
     httpd_resp_set_type(req, "text/html; charset=utf-8");
     EXT_RAM_BSS_ATTR static char msg[sizeof(PAGE_HEAD) + 600]; // static: bigger than the httpd task needs on its stack
     snprintf(msg, sizeof(msg),
-             "%s<h1>저장했습니다</h1><p>보드가 재시작하고 <b>%s</b>에 연결합니다.</p>"
-             "<p>같은 Wi-Fi에서 <b>http://%s.local</b> 로 다시 설정할 수 있습니다.</p></main></body></html>",
-             PAGE_HEAD, any_wifi() ? "저장한 Wi-Fi" : "(Wi-Fi 없음)", hostname);
+             "%s<h1>Saved</h1><p>The board restarts and connects to <b>%s</b>.</p>"
+             "<p>On the same Wi-Fi you can change the settings again at <b>http://%s.local</b>.</p></main></body></html>",
+             PAGE_HEAD, any_wifi() ? "the saved Wi-Fi" : "(no Wi-Fi)", hostname);
     httpd_resp_sendstr(req, msg);
 
     static esp_timer_handle_t t;
@@ -706,7 +706,7 @@ void net_enter_updater()
     }
     esp_err_t err = esp_ota_set_boot_partition(f);
     ESP_LOGW(TAG, "rebooting into the updater (%s)", esp_err_to_name(err));
-    eye_show_text("업데이트 모드\n잠시만요", "._.");
+    eye_show_text("Update mode\nOne moment", "._.");
     static esp_timer_handle_t t;
     esp_timer_create_args_t a = {};
     a.callback = reboot_cb;

@@ -42,8 +42,12 @@ static const char *TAG = "llm";
 #define PHOTO_COUNTDOWN_MS 3000
 
 // The answer comes back as JSON (responseSchema below): heard / need_photo / answer / face.
+// Time zone for the clock that is told to the model (POSIX TZ string). Change both for your location.
+#define TIME_ZONE      "KST-9"
+#define TIME_ZONE_NAME "Korea time"
+
 static const char FACE_RULE[] =
-    "\n\n응답은 JSON이다. answer에는 사용자에게 보여 줄 답만 쓰고, face에는 지금 기분에 맞는 표정을 목록에서 하나 고른다.";
+    "\n\nThe reply is JSON. Put only the answer for the user in answer, and pick the face from the list that fits your mood in face.";
 static const char *const FACES[] = {"._.", ":)", "^^", ";)", "><", "ㅠㅠ", "-_-", ":O", "zZ", ":3", ":~"};
 EXT_RAM_BSS_ATTR static char question[QUESTION_MAX + 1];
 static char model_override[64]; // diagnostics: ask a specific model without touching settings
@@ -74,27 +78,28 @@ static esp_err_t on_http(esp_http_client_event_t *e)
     return ESP_OK;
 }
 
-static const char PHOTO_RULE[] = "\n\n함께 온 사진은 방금 네 카메라로 본 장면이다. 사진 속에서 보이는 것을 바탕으로 답한다.";
+static const char PHOTO_RULE[] = "\n\nThe attached photo is what your camera just saw. Answer from what is visible in it.";
 static const char AUDIO_RULE[] =
-    "\n\n사용자는 말로 질문했고 그 녹음이 오디오로 함께 온다. heard에는 녹음에서 들은 말을 그대로 적고"
-    "(잘 안 들리면 빈 문자열). 사진이 있어도 사진을 보고 질문을 지어내지 말고, 반드시 녹음에서 실제로 들린 말만 heard에 적는다. "
-    "answer에는 그 말에 대한 답을 쓴다.";
+    "\n\nThe user asked by voice and the recording is attached. Write in heard exactly what was said in the recording "
+    "(an empty string if it is unclear). Even when a photo is attached, never make up a question from the photo: heard "
+    "must contain only what was actually said. Put the answer to it in answer, in the language the user spoke.";
 // Voice question without a photo: let the model ask for one instead of guessing (flow B).
 static const char PHOTO_ASK_RULE[] =
-    "\n\n지금은 카메라 사진이 없다. 질문이 지금 눈앞에 보이는 것에 관한 것이면(예: '이거 뭐야', '뭐가 보여', '사진') "
-    "need_photo를 true로 하고 answer는 비워 둔다. 그 외에는 need_photo를 false로 하고 답한다.";
+    "\n\nThere is no camera photo yet. If the question is about what is in front of you right now (e.g. 'what is this', "
+    "'what do you see', 'take a picture'), set need_photo to true and leave answer empty. Otherwise set need_photo to "
+    "false and answer.";
 
 // Fresh facts (stock prices, weather, news): the first pass only flags need_search, then a second, text-only
 // request runs with Google Search. Measured 2026-11-24 on gemini-3.5-flash-lite: the search tool is used reliably
 // only for plain text without a response schema (not with audio input), and that pass takes about 2 s.
 static const char SEARCH_ASK_RULE[] =
-    "\n\n주가, 환율, 날씨, 뉴스, 경기 결과처럼 오늘 기준의 최신 정보가 있어야 답할 수 있는 질문이면 "
-    "need_search를 true로 하고 answer는 비워 둔다(숫자를 지어내지 않는다). 그 외에는 need_search를 false로 한다.";
+    "\n\nIf the question needs today's information to answer (stock prices, exchange rates, weather, news, match "
+    "results), set need_search to true and leave answer empty (never make up numbers). Otherwise set need_search to false.";
 static const char SEARCH_RULE[] =
-    "\n\n이 질문은 최신 정보가 필요하다. 반드시 구글 검색을 해서 그 결과로 답한다. 질문을 되풀이하지 말고 답만 "
-    "두 문장 이내로 쓴다. 숫자는 언제 기준인지 함께 말한다. 검색으로 확인하지 못했으면 모른다고 답한다. "
-    "기호나 목록, 출처 표시는 쓰지 않는다.";
-// Short memory for follow-up questions ("그럼 내일은?"): the last few question/answer pairs, forgotten after a pause.
+    "\n\nThis question needs current information. Always search Google and answer from the results, in the language "
+    "of the question. Do not repeat the question; give only the answer in at most two sentences. Say what date or time "
+    "any number refers to. If the search did not confirm it, say you don't know. No symbols, lists or source citations.";
+// Short memory for follow-up questions ("and tomorrow?"): the last few question/answer pairs, forgotten after a pause.
 #define HIST_N       3
 #define HIST_KEEP_MS (3 * 60 * 1000)
 static struct {
@@ -113,7 +118,7 @@ static void hist_add(const char *q, const char *a)
 
 static bool hist_alive() { return hist_t && esp_timer_get_time() - hist_t < HIST_KEEP_MS * 1000LL; }
 
-// "지금은 ...이다" for the system prompt once SNTP has set the clock (Korea time); empty before that.
+// "The current time is ..." for the system prompt once SNTP has set the clock (Korea time); empty before that.
 static void now_rule(char *out, size_t len)
 {
     out[0] = 0;
@@ -121,16 +126,19 @@ static void now_rule(char *out, size_t len)
     struct tm tm;
     localtime_r(&t, &tm);
     if (tm.tm_year < 125) return;
-    static const char *const wd[] = {"일", "월", "화", "수", "목", "금", "토"};
+    static const char *const wd[] = {"Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"};
+    static const char *const mo[] = {"January", "February", "March", "April", "May", "June", "July", "August", "September",
+                                     "October", "November", "December"};
     int h12 = tm.tm_hour % 12 ? tm.tm_hour % 12 : 12;
-    snprintf(out, len, "\n\n지금은 %d년 %d월 %d일 %s요일 %s %d시 %d분이다(한국 시간). 시각이나 날짜, 요일을 물으면 검색 없이 이것으로 답한다.",
-             tm.tm_year + 1900, tm.tm_mon + 1, tm.tm_mday, wd[tm.tm_wday], tm.tm_hour < 12 ? "오전" : "오후", h12, tm.tm_min);
+    snprintf(out, len, "\n\nThe current time is %s, %d %s %d, %d:%02d %s (" TIME_ZONE_NAME "). When asked about the time, "
+             "date or day of the week, answer from this without searching.",
+             wd[tm.tm_wday], tm.tm_mday, mo[tm.tm_mon], tm.tm_year + 1900, h12, tm.tm_min, tm.tm_hour < 12 ? "AM" : "PM");
 }
 
-// Call once after Wi-Fi is up: the model is told the time (no search needed for "몇 시야?").
+// Call once after Wi-Fi is up: the model is told the time (no search needed for "what time is it?").
 void llm_clock_start()
 {
-    setenv("TZ", "KST-9", 1);
+    setenv("TZ", TIME_ZONE, 1);
     tzset();
     esp_sntp_config_t sc = ESP_NETIF_SNTP_DEFAULT_CONFIG("pool.ntp.org");
     esp_netif_sntp_init(&sc);
@@ -160,7 +168,7 @@ static char *gemini_request_body(const DeskbotSettings &cfg, const char *q)
     cJSON_AddItemToArray(si_parts, sp);
 
     cJSON *contents = cJSON_AddArrayToObject(root, "contents");
-    if (hist_alive()) { // earlier turns as plain text so "그럼 그건?" has something to refer to
+    if (hist_alive()) { // earlier turns as plain text so "and that one?" has something to refer to
         for (auto &h : hist) {
             if (!h.q || !h.a) continue;
             const char *roles[] = {"user", "model"}, *texts[] = {h.q, h.a};
@@ -214,7 +222,7 @@ static char *gemini_request_body(const DeskbotSettings &cfg, const char *q)
         free(sys);
         return out;
     }
-    // structured output: the lite model kept breaking free-text formats ("들은 말:" missing, no answer...)
+    // structured output: the lite model kept breaking free-text formats ("heard:" line missing, no answer...)
     cJSON_AddStringToObject(gc, "responseMimeType", "application/json");
     cJSON *sc = cJSON_AddObjectToObject(gc, "responseSchema");
     cJSON_AddStringToObject(sc, "type", "OBJECT");
@@ -379,7 +387,7 @@ static esp_err_t on_tts(esp_http_client_event_t *e)
         if (memcmp(r->block, "RIFF", 4) == 0) {
             uint32_t data_bytes = 0;
             memcpy(&r->rate, r->block + 24, 4), memcpy(&data_bytes, r->block + 40, 4), r->off = 44;
-            // The file ends with a ~7.7 KB metadata chunk: played as samples it is a burst of noise ("치치직").
+            // The file ends with a ~7.7 KB metadata chunk: played as samples it is a burst of noise.
             if (memcmp(r->block + 36, "data", 4) == 0 && data_bytes > 0 && data_bytes < TTS_PCM_MAX) r->limit = data_bytes / 2;
         }
         if (r->rate < 8000 || r->rate > 48000) r->rate = 24000;
@@ -509,7 +517,7 @@ static void ask_gemini(const DeskbotSettings &cfg, const char *q)
         ESP_LOGW(TAG, "FAILED after %.1f s (HTTP %d): %s", secs, status, why);
         if (search_mode) { // the question was heard; only the web search failed
             eye_show("ㅠㅠ", ANSWER_FACE_MS);
-            eye_show_text(status == 429 ? "지금은 인터넷 검색을 못 해서 모르겠어. (검색 한도)" : "지금은 인터넷 검색이 안 돼서 모르겠어.", "ㅠㅠ");
+            eye_show_text(status == 429 ? "I can't search the web right now, so I don't know. (search quota)" : "I can't search the web right now, so I don't know.", "ㅠㅠ");
             return;
         }
         eye_show("ㅠㅠ", 3000);
@@ -691,7 +699,7 @@ bool llm_ask_audio(int16_t *pcm, size_t bytes, bool with_photo)
         return false;
     }
     free(pcm);
-    strlcpy(question, "첨부된 음성으로 한 질문에 답해줘.", sizeof(question));
+    strlcpy(question, "Answer the question in the attached audio.", sizeof(question));
     model_override[0] = 0;
     want_photo_for_question = with_photo; // photo wake word: take it right away (one request)
     xTaskNotifyGive(task_handle);

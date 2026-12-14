@@ -2,7 +2,7 @@
 // Model: tools/expression/smile48_int8.tflite (FER2013 happy vs neutral, 48x48 gray, int8 in/out, 27.8 KB,
 // 1.36 M MAC, ops CONV_2D DEPTHWISE_CONV_2D MAX_POOL_2D MEAN FULLY_CONNECTED LOGISTIC). FER2013 has no open
 // licence, so the model file is NOT in the public repository: add your own as main/smile48.tflite.
-// Crop (README "펌웨어 전처리 규격"): rotate so the eye line is level, square side S = 2.5 x (eye distance +
+// Crop (preprocessing used for training): rotate so the eye line is level, square side S = 2.5 x (eye distance +
 // eye-to-mouth distance) / 2, centre 0.135 S below the eye centre, bilinear to 48x48, gray = (77R+150G+29B)>>8,
 // input q = gray - 128, output P = (q + 128) / 256.
 #include "expression.hpp"
