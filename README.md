@@ -15,7 +15,8 @@ your face with a 3-servo neck.
 **Read:** [build journal, 11 parts](https://yangjipsa.blogspot.com/2026/10/tahnnybot-build-journal-1-im-going-to.html)
 ([blog](https://yangjipsa.blogspot.com))
 
-This repository is release **v1.0** (2026-11): firmware, wake-word training recipe and printable 3D files.
+This repository is release **v1.0.2** (2026-12): firmware, wake-word training recipe, printable 3D files and the full
+build documentation.
 The two custom circuit boards are shown in `docs/hardware.md` with their spec and the pin map. Their design files are
 not public: if you would like the boards or the files, write to making.yangjipsa@gmail.com or open an issue
 (this may be paid).
@@ -75,7 +76,7 @@ enough: use `tools/make_usb_pack.sh <dir>` and the generated `flash.sh` for the 
 First boot: the robot opens a Wi-Fi access point "TahnnyBot-Setup-XXXX". Join it with a phone and enter your Wi-Fi
 and your own Gemini API key. Keys are stored only on the robot. Step by step: [docs/setup.md](docs/setup.md).
 
-## Known limits (v1.0)
+## Known limits (v1.0.x)
 
 - Speech starts about 6-7 s after the text answer (speech generation time)
 - Search and speech need an API key with enough quota; on a free key they can be refused (the robot says so)
