@@ -9,6 +9,12 @@ TahnnyBot is a small desk robot modelled on our cat Tahn. Call "Tahnny!" (the ca
 answers on its round face and out loud, and can take a photo to answer questions about what it sees. It follows
 your face with a 3-servo neck.
 
+**Watch:** [TahnnyBot designing its own case (Shorts, English)](https://youtu.be/5luzAcrABDw) ·
+[TahnnyBot v1.0 finished (full video, Korean)](https://youtu.be/WSfZEhqPoWs) ·
+[YouTube channel](https://www.youtube.com/@yangjipsa) ·
+**Read:** [build journal, 11 parts](https://yangjipsa.blogspot.com/2026/10/tahnnybot-build-journal-1-im-going-to.html)
+([blog](https://yangjipsa.blogspot.com))
+
 This repository is release **v1.0** (2026-11): firmware, wake-word training recipe and printable 3D files.
 The two custom circuit boards are shown in `docs/hardware.md` with their spec and the pin map. Their design files are
 not public: if you would like the boards or the files, write to making.yangjipsa@gmail.com or open an issue
