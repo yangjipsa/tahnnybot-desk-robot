@@ -85,7 +85,7 @@ Print settings and orientation: `docs/printing.md`.
 
 | Tool | Used for |
 |---|---|
-| 3D printer (build plate 150 x 150 mm or larger) + PLA or PETG filament, about 250 g including supports | frame and case |
+| 3D printer (build plate 150 x 150 mm or larger) + PLA filament (we used PLA, 20 % infill), about 250 g including supports | frame and case |
 | Soldering iron, solder | XIAO headers, cables (if not pre-crimped) |
 | Phillips / hex drivers for M2, M2.5, M3; small pliers or a 5.5 mm wrench for M3 nuts | assembly |
 | 3.2 mm drill bit (by hand) | clean the axle holes if a joint binds |

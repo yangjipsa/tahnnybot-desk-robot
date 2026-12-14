@@ -5,16 +5,16 @@ All STL files are in millimetres and placed in the robot's coordinates (Z up, fa
 
 ## Recommended settings
 
-These are sensible starting values for an FDM printer with a 0.4 mm nozzle. We did not record our exact profile for
-this release.
+Our robot was printed in **PLA with 20 % infill** (frame and case). The other values are sensible starting points for an
+FDM printer with a 0.4 mm nozzle.
 
 | Setting | Frame parts | Case parts |
 |---|---|---|
-| Material | PETG or PLA (PETG is tougher for the moving parts) | PLA or PETG, any colour |
+| Material | PLA (ours); PETG also works and is tougher | PLA (ours), any colour |
 | Layer height | 0.16-0.2 mm (0.12 mm for cross_cube, rods, cranks) | 0.2 mm |
 | Walls (perimeters) | 4 | 3 |
 | Top / bottom layers | 5 / 4 | 4 / 4 |
-| Infill | 40 %, gyroid or grid | 15-20 % |
+| Infill | 20 % (ours) | 20 % (ours) |
 | Supports | where the slicer marks overhangs; tree supports | tree supports, touching the build plate only where possible |
 | Brim | small parts (rods, cross_cube, center_link, plunger) | not needed |
 
