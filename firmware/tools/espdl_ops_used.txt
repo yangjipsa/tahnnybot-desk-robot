@@ -1,0 +1,17 @@
+# esp-dl ops the firmware's models use (2026-11-05). Face models (s3): msr = Concat Conv Relu, mnp = Conv PRelu,
+# mfn feat = Add Concat Conv PRelu (op names found in the .espdl files); ESP-SR WakeNet = espressif__esp-sr/tool/esp-sr-req.yml.
+# A missing op makes dl::Model fail at boot (null model) - add it here and rebuild.
+Add
+AveragePool
+Concat
+Conv
+GRU
+LUT
+LpNormalization
+Mul
+PRelu
+RMSNormalization
+Relu
+RequantizeLinear
+Split
+StreamingCache

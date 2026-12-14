@@ -1,0 +1,11 @@
+# Name,   Type, SubType, Offset,   Size,     Flags
+# 8 MB flash (2026-11-08, OTA layout). nvs/phy_init stay where they were so Wi-Fi + keys survive the change.
+#   factory = updater/ (small Wi-Fi OTA receiver), ota_0 = this app (5.5 MB: two full app slots don't fit in 8 MB).
+#   storage = face DB (was 1 MB), model = ESP-SR wake words (Jarvis only, 288 KB; was 1.2 MB).
+nvs,      data, nvs,     0x9000,   0x6000,
+phy_init, data, phy,     0xf000,   0x1000,
+factory,  app,  factory, 0x10000,  0x130000,
+ota_0,    app,  ota_0,   0x140000, 0x5C0000,
+otadata,  data, ota,     0x700000, 0x2000,
+storage,  data, spiffs,  0x710000, 0x80000,
+model,    data, spiffs,  0x790000, 0x60000,

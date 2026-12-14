@@ -1,0 +1,11 @@
+dependencies:
+  idf: ">=5.5"
+  espressif/esp32-camera: "^2.1.7"
+  espressif/esp-dl: "^3.3.12"
+  espressif/human_face_detect: "~0.4.1"
+  espressif/human_face_recognition: "^0.3.2"
+  espressif/esp_lcd_gc9a01: "^2.0.4"
+  espressif/mdns: "^1.13.1"
+  espressif/esp-sr: "^2.5.5"
+  espressif/esp-tflite-micro: "^1.4.1"
+  esphome/esp-micro-speech-features: "^1.2.3"

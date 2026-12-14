@@ -1,0 +1,24 @@
+# Internal RAM diet (2026-11-22): static tables of prebuilt libraries go to PSRAM instead of the internal .bss.
+# ~16.4 KB noise-suppression lookup tables (libnsnet3 gtcrn_math) + ~7.2 KB JPEG encoder tables (esp32-camera jpge).
+[sections:tahnny_bss]
+entries:
+    .bss+
+
+[sections:tahnny_common]
+entries:
+    COMMON
+
+[scheme:tahnny_extram_bss]
+entries:
+    tahnny_bss -> extern_ram
+    tahnny_common -> extern_ram
+
+[mapping:tahnny_nsnet3]
+archive: libnsnet3.a
+entries:
+    gtcrn_math (tahnny_extram_bss)
+
+[mapping:tahnny_jpge]
+archive: libespressif__esp32-camera.a
+entries:
+    jpge (tahnny_extram_bss)

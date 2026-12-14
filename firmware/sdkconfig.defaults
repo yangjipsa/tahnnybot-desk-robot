@@ -1,0 +1,65 @@
+# XIAO ESP32S3 Sense: 8MB flash, 8MB octal PSRAM
+CONFIG_IDF_TARGET="esp32s3"
+CONFIG_ESPTOOLPY_FLASHSIZE_8MB=y
+CONFIG_ESPTOOLPY_FLASHMODE_QIO=y
+CONFIG_ESPTOOLPY_FLASHFREQ_80M=y
+CONFIG_SPIRAM=y
+CONFIG_SPIRAM_MODE_OCT=y
+CONFIG_SPIRAM_SPEED_80M=y
+# Don't copy the whole app (5+ MB with face/wake-word models and the font) into PSRAM: that left too
+# little PSRAM for voice questions. ESP-DL copies model weights to PSRAM on its own (param_copy).
+# CONFIG_SPIRAM_FETCH_INSTRUCTIONS is not set
+# CONFIG_SPIRAM_RODATA is not set
+CONFIG_ESP32S3_DATA_CACHE_64KB=y
+CONFIG_ESP32S3_DATA_CACHE_LINE_64B=y
+CONFIG_FREERTOS_HZ=1000
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=8192
+# native USB serial/JTAG console
+CONFIG_ESP_CONSOLE_USB_SERIAL_JTAG=y
+CONFIG_PARTITION_TABLE_CUSTOM=y
+CONFIG_PARTITION_TABLE_CUSTOM_FILENAME="partitions.csv"
+CONFIG_PARTITION_TABLE_FILENAME="partitions.csv"
+CONFIG_ESP_DEFAULT_CPU_FREQ_MHZ_240=y
+# Wi-Fi / network stack on CPU1 so face detection on CPU0 isn't disturbed; buffers in PSRAM
+CONFIG_ESP_WIFI_TASK_PINNED_TO_CORE_1=y
+CONFIG_LWIP_TCPIP_TASK_AFFINITY_CPU1=y
+CONFIG_SPIRAM_TRY_ALLOCATE_WIFI_LWIP=y
+# phones send long headers to captive portals
+CONFIG_HTTPD_MAX_REQ_HDR_LEN=2048
+CONFIG_HTTPD_MAX_URI_LEN=1024
+# TLS for LLM APIs: mbedTLS buffers in PSRAM, CA bundle for HTTPS
+CONFIG_MBEDTLS_EXTERNAL_MEM_ALLOC=y
+CONFIG_MBEDTLS_CERTIFICATE_BUNDLE=y
+# HW AES uses DMA, which can't reach PSRAM -> it needs internal bounce buffers we don't have
+# (camera + LCD + Wi-Fi). Software AES is plenty for short LLM requests.
+# CONFIG_MBEDTLS_HARDWARE_AES is not set
+# Internal RAM budget (camera DMA + LCD DMA + Wi-Fi + TLS left only ~10 KB free):
+# fewer static Wi-Fi RX buffers (internal DMA), small mallocs only stay internal.
+# (Static TX buffers already live in PSRAM because of SPIRAM_TRY_ALLOCATE_WIFI_LWIP.)
+CONFIG_ESP_WIFI_STATIC_RX_BUFFER_NUM=4
+CONFIG_ESP_WIFI_RX_BA_WIN=4
+CONFIG_SPIRAM_MALLOC_ALWAYSINTERNAL=4096
+CONFIG_MDNS_TASK_CREATE_FROM_SPIRAM=y
+# allow EXT_RAM_BSS_ATTR buffers (face scenes, text) in PSRAM
+CONFIG_SPIRAM_ALLOW_BSS_SEG_EXTERNAL_MEMORY=y
+# WakeNet: Jarvis = question. "Tahnny" (photo question) is our own microWakeWord model (main/tahnny.tflite)
+CONFIG_SR_WN_WN9_JARVIS_TTS=y
+# Internal RAM (IRAM code shares the same 512 KB SRAM as the heap). With voice + Wi-Fi + camera + LCD the
+# heap ran out and Wi-Fi crashed; trade a little Wi-Fi throughput / call speed for ~40 KB of heap.
+# CONFIG_ESP_WIFI_IRAM_OPT is not set
+# CONFIG_ESP_WIFI_RX_IRAM_OPT is not set
+CONFIG_FREERTOS_PLACE_FUNCTIONS_INTO_FLASH=y
+CONFIG_CAMERA_DMA_BUFFER_SIZE_MAX=16384
+# Servo bus DIR (UART1 RTS) is dropped by the TX-done ISR - keep it in IRAM (robot_wiring.md firmware notes)
+CONFIG_UART_ISR_IN_IRAM=y
+# OTA (2026-11-08): updater in factory, this app in ota_0. A new image that resets before it marks itself valid
+# (main.cpp, 30 s after boot) is rolled back -> the bootloader starts the updater.
+CONFIG_BOOTLOADER_APP_ROLLBACK_ENABLE=y
+# Hold the head button (GPIO2, active low, external pull-up) 5 s while powering on -> updater (rescue).
+# Only otadata + phy_init are erased: Wi-Fi settings and keys (nvs) stay.
+CONFIG_BOOTLOADER_FACTORY_RESET=y
+CONFIG_BOOTLOADER_NUM_PIN_FACTORY_RESET=2
+CONFIG_BOOTLOADER_FACTORY_RESET_PIN_LOW=y
+CONFIG_BOOTLOADER_DATA_FACTORY_RESET="phy_init"
+CONFIG_BOOTLOADER_OTA_DATA_ERASE=y
+CONFIG_BOOTLOADER_HOLD_TIME_GPIO=5
