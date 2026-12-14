@@ -24,6 +24,7 @@ specs in the "Check" column when buying elsewhere.
 | KPOWER EM3 serial bus servo | 3 | EM3 (EM-2030), TTL serial bus, 5 V | [KPOWER EM3](https://www.kpower.com/em3_servo) | ships with ID 1; set IDs as in `docs/assembly.md` section 2. Firmware talks at 1 Mbps (servo default) |
 | Speaker 20 mm, 8 ohm, 1 W, with leads | 1 | 20 mm diameter fits the head seat | search "20mm 8ohm 1W speaker" | the firmware caps the volume for a 1 W speaker |
 | XIAO female headers 1 x 7, 2.54 mm | 2 | low profile if you can | search "1x7 female header 2.54mm" | the XIAO plugs into the head board; solder these first |
+| Wi-Fi antenna (U.FL) | 1 | - | included with the XIAO ESP32S3 Sense | connect it; Wi-Fi is weak without it |
 | USB-C power supply 5 V, 3 A | 1 | 5 V 3 A (15 W) or more | any reputable brand | USB-PD supplies give 5 V by default, which is what the robot uses |
 | USB-C cable, 3 A | 1 | rated 3 A | - | power to the base board |
 
@@ -66,8 +67,8 @@ A small M2 / M2.5 / M3 assortment box covers everything.
 | Cable | Qty | Length (ours) | Ends | Notes |
 |---|---|---|---|---|
 | Servo chain | 3 | 100 mm | 3-pin 1.25 mm pitch (as on the EM3) | base board -> ID 1 -> ID 2 -> ID 3; the EM3 cables we got fit directly |
-| Neck cable, 6 wires | 1 | 220 mm | JST PH 2.0 mm 6-pin to the boards | 5 V lines: 24 AWG or thicker; route through the turntable |
-| LCD cable, 7 wires | 1 | 55 mm | 2.54 mm to the LCD header and the head board | on v1 boards the order differs from the module: connect by signal name |
+| Neck cable, 6 wires | 1 | 220 mm | JST PH 2.0 mm 6-pin on both ends, **straight** (pin 1 to pin 1) | 24 AWG or thicker for the 5 V lines; check pin 1 to pin 1 with a multimeter |
+| LCD cable, 7 wires | 1 | 55 mm | JST PH 2.0 mm 8-pin housing (head board J4, pin 8 unused) to 2.54 mm female (LCD header) | on v1 boards the order differs from the module: wire by signal name, table in `docs/hardware.md` |
 | Speaker cable | 1 | as supplied | JST PH 2.0 mm 2-pin to the head board | |
 
 Pre-crimped JST PH cables (search "JST PH2.0 pre-crimped cable") save a lot of time.

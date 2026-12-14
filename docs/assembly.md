@@ -32,11 +32,13 @@ to clean axle holes, and a computer with the firmware tools ([development.md](de
 Order of work:
 
 1. Print all parts ([printing.md](printing.md)), clean the holes.
-2. Solder the XIAO headers, make the cables (section 8).
+2. Prepare the head board: XIAO headers, antenna, jumper JP1 ([hardware.md](hardware.md), "Before first use").
+   Make the cables (section 8).
 3. Flash the firmware once over USB ([development.md](development.md)).
 4. Set the servo IDs and centre the servos (section 2).
-5. Build the frame (sections 3-7), wire it (section 8), test it (section 9).
-6. Close the case (section 10), then set up Wi-Fi and the API key ([setup.md](setup.md)).
+5. Build the frame (sections 3-7), wire it (section 8), test the motion (section 9).
+6. Set up Wi-Fi and the API key ([setup.md](setup.md)). This works before or after closing the case.
+7. Close the case (section 10).
 
 ## 2. Before you start: servo IDs and centre position
 
@@ -54,15 +56,18 @@ the bus they would all take the new ID). The robot firmware does this itself:
 1. Flash the firmware ([development.md](development.md)), put the XIAO on the head board, connect the head and base
    boards with the neck cable, and plug **one** servo into the base board servo connector.
 2. Power the robot (base USB-C, switch ON) and connect the computer to the XIAO's USB-C.
-3. Send the commands with `tahnny_cmd.py` (replace the port with yours, e.g. `COM5` on Windows):
+3. Send the commands with `tahnny_cmd.py` from the `firmware` folder (needs `pip3 install pyserial`; replace the port
+   with yours: `/dev/cu.usbmodem*` on macOS, `/dev/ttyACM0` on Linux, `COM5` etc. on Windows):
 
    ```
+   cd firmware
    python3 tahnny_cmd.py /dev/cu.usbmodemXXXX "@SERVO scan"     # -> "1 servo(s) answer, IDs: 1"
    python3 tahnny_cmd.py /dev/cu.usbmodemXXXX "@SERVO id 2"     # this servo becomes ID 2 (saved in the servo)
    ```
 
-4. Label the servo, unplug it, plug in the next one and repeat (`@SERVO id 3`). The yaw servo can stay ID 1.
-5. Finally connect all three in a chain and check: `@SERVO scan` should answer `IDs: 1 2 3`.
+4. Switch the robot off, label the servo, plug in the next one, switch on and repeat (`@SERVO id 3`).
+   The yaw servo can stay ID 1.
+5. Switch off, connect all three in a chain, switch on and check: `@SERVO scan` should answer `IDs: 1 2 3`.
 
 Every horn, the coupler and the cranks must be fitted with the servo at its **centre position (150 deg)**,
 because the firmware treats 150 deg as "looking straight ahead". With all three servos connected, power on and send
@@ -112,16 +117,20 @@ Each file `rod_1.stl` / `rod_2.stl` prints three bodies: the rod and its two bal
 4. With both servos at centre the head frame should sit level. If it does not, refit a crank one spline tooth
    over rather than bending anything.
 
-How the neck moves: both cranks turning **the same way** as seen from the back lift both rods together and the head
-**nods**; turning **opposite** ways lifts one rod and lowers the other and the head **tilts**. The yaw servo turns
+How the neck moves: when both rods go up or down together the head **nods**; when one rod goes up and the other
+down the head **tilts**. Because the two servos are mirror images, a nod means the two cranks turn in opposite
+directions (seen from the back) and a tilt means they turn the same way. The yaw servo turns
 the whole neck. Expect roughly +-60 deg yaw, about 15 deg nod and tilt in normal use.
 
 ## 7. Head bracket, head board and LCD
 
-1. **head_bracket** onto the top of `head_frame` and screw it down.
-2. **XIAO ESP32S3 Sense** into the sockets on the back of the head board, camera facing **forward** (toward the face).
+1. **head_bracket** prints as two parts: join the lower part to the upper part (2 x M2.5 x 10 from below), then
+   screw the bracket onto `head_frame` (4 x M2.5 x 6 from below through the head frame).
+2. **XIAO ESP32S3 Sense** (with its camera board clipped on and the Wi-Fi antenna connected, see
+   [hardware.md](hardware.md)) into the sockets on the XIAO side of the head board, USB-C toward the top edge.
    Do not insert a microSD card (its pins are used by the LCD).
-3. **Head board** into the bracket with the XIAO side toward the front.
+3. **Head board** into the bracket with the XIAO side facing the front (the camera looks out through the face),
+   4 x M2.5 x 8.
 4. **Round LCD** into the round seat at the front of the bracket, pins down. On case v3 the picture needs no
    rotation (`ROT 0`); if your face appears turned, fix it with the `ROT` command (saved).
 5. **Speaker** (20 mm): its seat is the grille ring at the top of `02_head_back` (glue it or clip it in). Plug its cable
@@ -135,21 +144,28 @@ the whole neck. Expect roughly +-60 deg yaw, about 15 deg nod and tilt in normal
 | Cable | From | To | Notes |
 |---|---|---|---|
 | Servo bus (3 wires) | base board servo connector | ID 1 -> ID 2 -> ID 3 | the servos' own chain cables; leave the last connector of ID 3 empty |
-| Neck cable (6 wires, about 220 mm) | base board | head board | 5 V XIAO, GND, 5 V amplifier, GND, servo data, GND; run it through the middle of the turntable with slack for the yaw turn |
-| LCD (7 wires, about 55 mm) | head board LCD connector | LCD module | on v1 boards the order differs from the module: wire it pin by pin by name (`docs/hardware.md`) |
+| Neck cable (6 wires, about 220 mm) | base board J3 | head board J3 | pin 1 to pin 1 ... pin 6 to pin 6 (5 V XIAO, GND, 5 V amplifier, GND, servo data, GND). Plan the route past the turntable before fitting the chassis and leave slack for the yaw turn |
+| LCD (7 wires, about 55 mm) | head board J4 (JST PH 2.0, 8 pins) | LCD module (2.54 mm header) | on v1 boards the order differs from the module: wire it by signal name, table in [hardware.md](hardware.md) |
 | Speaker (2 wires) | head board | speaker | either polarity works |
 
-Building without our boards: follow the XIAO pin map and the module list in `docs/hardware.md`.
+**Before the first power-on**, check the neck cable with a multimeter: pin 1 on one end must connect to pin 1 on the
+other (labelled `5VX` on the base board and `5V` on the head board). Ready-made JST cables are sold both straight and reversed; a
+reversed cable puts 5 V on ground.
+
+Building without our boards: follow the XIAO pin map and the module list in [hardware.md](hardware.md).
 
 ## 9. First power-on and motion check
 
-1. Flash the firmware (`docs/development.md`) and set up Wi-Fi and the API key.
-2. Power from the base board USB-C (5 V, 3 A). The XIAO's own USB-C is only for flashing and logs.
-3. Send `TRACK`: the answer ends with `servos 123` when all three servos answer. A `-` in place of a number = wrong
-   ID or cable.
-4. `TRACK center`, then let it follow your face. If the head turns or nods the wrong way, flip the direction with
-   `TRACK yaw -1`, `TRACK pitch -1` or `TRACK roll -1`.
-5. Watch the full range once (turn, nod, tilt) for rubbing cables or rods before closing the case.
+Wi-Fi is not needed for this test (face tracking runs on the robot).
+
+1. Power from the base board USB-C (5 V, 3 A) and switch on. Connect the computer to the XIAO's USB-C for the commands.
+2. `python3 tahnny_cmd.py <port> "@TRACK"`: the answer ends with `servos 123` when all three servos answer.
+   A `-` in place of a number = wrong ID or cable. It also shows the current directions (`yaw dir`, `pitch dir`,
+   `roll dir`).
+3. `@TRACK center`, then let it follow your face. If the head turns, nods or tilts the wrong way, send the opposite
+   of the value shown, e.g. `@TRACK yaw 1` when it shows `yaw dir -1`. These settings are not saved: to keep them,
+   change the defaults `s_yaw_dir`, `s_pitch_dir`, `s_roll_dir` at the top of `firmware/main/servo.cpp` and rebuild.
+4. Watch the full range once (turn, nod, tilt) for rubbing cables or rods before closing the case.
 
 ## 10. Case
 

@@ -10,13 +10,34 @@ While following, type a command and press Enter to send it (e.g. SND beep, TRACK
 """
 import argparse
 import os
-import select
 import sys
 import time
 import urllib.request
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from ota import addr, find_hosts, post  # noqa: E402
+
+
+_lines = None
+
+
+def read_line(timeout):
+    """One typed line or None after timeout. select() on stdin does not work on Windows, so a reader thread is used."""
+    global _lines
+    if _lines is None:
+        import queue
+        import threading
+        _lines = queue.Queue()
+
+        def reader():
+            for ln in sys.stdin:
+                _lines.put(ln)
+
+        threading.Thread(target=reader, daemon=True).start()
+    try:
+        return _lines.get(timeout=timeout)
+    except Exception:
+        return None
 
 
 def main():
@@ -51,8 +72,9 @@ def main():
         except Exception as e:
             print(f"--- waiting for {host} ({type(e).__name__}) ---")
             time.sleep(2)
-        if select.select([sys.stdin], [], [], 1.0)[0]:
-            line = sys.stdin.readline().strip()
+        line = read_line(1.0)
+        if line is not None:
+            line = line.strip()
             if line:
                 try:
                     post(host, "/cmd", line.lstrip("@").encode())

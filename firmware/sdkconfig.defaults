@@ -50,7 +50,7 @@ CONFIG_SR_WN_WN9_JARVIS_TTS=y
 # CONFIG_ESP_WIFI_RX_IRAM_OPT is not set
 CONFIG_FREERTOS_PLACE_FUNCTIONS_INTO_FLASH=y
 CONFIG_CAMERA_DMA_BUFFER_SIZE_MAX=16384
-# Servo bus DIR (UART1 RTS) is dropped by the TX-done ISR - keep it in IRAM (robot_wiring.md firmware notes)
+# Servo bus DIR (UART1 RTS) is dropped by the TX-done ISR - keep it in IRAM
 CONFIG_UART_ISR_IN_IRAM=y
 # OTA (2026-11-08): updater in factory, this app in ota_0. A new image that resets before it marks itself valid
 # (main.cpp, 30 s after boot) is rolled back -> the bootloader starts the updater.

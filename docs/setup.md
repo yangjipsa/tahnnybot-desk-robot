@@ -25,7 +25,8 @@ About quotas:
 
 1. Plug a 5 V / 3 A USB-C power supply into the **base** (the port at the back of the body).
 2. Slide the power switch next to it to **ON**.
-3. On a robot without saved Wi-Fi the round screen shows:
+3. Right after the first USB flash the screen stays dark for about 30 seconds (the updater waits); then the main
+   app starts. On a robot without saved Wi-Fi the round screen shows:
 
    ```
    Wi-Fi setup

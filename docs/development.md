@@ -46,7 +46,7 @@ Things you may want to change before building:
 |---|---|
 | `main/llm.cpp` `TIME_ZONE`, `TIME_ZONE_NAME` | clock time zone (POSIX TZ string, default Korea time) |
 | settings page (on the robot) | Wi-Fi, API key, model, persona prompt - no rebuild needed |
-| `tools/make_font.py` | rebuild `main/font_kr.bin` if you need other characters on the LCD (default: Latin + Hangul) |
+| `tools/make_font.py` (needs `pip3 install pillow`) | rebuild `main/font_kr.bin` if you need other characters on the LCD (default: Latin + Hangul) |
 
 ## 4. First flash over USB (once per robot)
 
@@ -54,13 +54,19 @@ The flash holds two apps: an **updater** in the factory slot and the **main app*
 Plain `idf.py flash` writes the main app to the wrong slot, so use the flash pack:
 
 ```
-tools/make_usb_pack.sh ~/tahnny_pack     # collects all images + writes flash.sh
+tools/make_usb_pack.sh ~/tahnny_pack     # needs both builds from step 3; collects all images + writes flash.sh
 pip3 install esptool
-~/tahnny_pack/flash.sh                   # macOS/Linux: finds /dev/cu.usbmodem* itself
-~/tahnny_pack/flash.sh /dev/ttyACM0      # or give the port (Windows: COM5 etc.)
+~/tahnny_pack/flash.sh                   # macOS: finds /dev/cu.usbmodem* itself
+~/tahnny_pack/flash.sh /dev/ttyACM0      # Linux: give the port
 ```
 
+Windows: the two `.sh` scripts need a bash shell (Git Bash or WSL). Without one, run the `esptool` line from
+`flash.sh` by hand in the pack folder with your port, e.g. `python -m esptool --chip esp32s3 -p COM5 ...`.
+
 If the XIAO is not detected, hold its BOOT button while plugging in the USB cable, then run `flash.sh` again.
+
+After the USB flash the robot first starts the **updater** and waits **30 seconds** with the screen off (it is
+ready to receive an update), then starts the main app. This happens only on this first boot.
 
 ## 5. First start
 
@@ -75,10 +81,12 @@ The computer must be on the same Wi-Fi as the robot.
 
 ```
 ./idf.sh build
-python3 tools/ota.py                          # finds the robot by mDNS and sends build/xiao_face.bin
+python3 tools/ota.py                          # macOS: finds the robot by mDNS and sends build/xiao_face.bin
 python3 tools/ota.py --host tahnnybot-xxxx    # pick one when several robots are on the network
 python3 tools/ota.py --host 192.168.x.y       # or by IP address
 ```
+
+The automatic search uses macOS's `dns-sd`; on Linux and Windows always give `--host` (name or IP address).
 
 The robot reboots into the updater, receives the file, and starts the new app. If the new app crashes within 30 s,
 the robot falls back to the updater; fix the problem and run `ota.py` again. USB is only needed for the first flash
@@ -91,7 +99,7 @@ the robot falls back to the updater; fix the problem and run `ota.py` again. USB
 | `python3 monitor.py [port] [seconds]` | USB | print the serial log for a while |
 | `python3 tools/tlog.py [--host name]` | Wi-Fi | follow the log; type a command and press Enter to send it |
 | `python3 tahnny_cmd.py <port> "@TRACK"` | USB | send one command and print the answer |
-| `./view.sh [port]` | USB | camera preview and log in the browser at http://localhost:8080 |
+| `./view.sh [port]` | USB | camera preview and log in the browser at http://localhost:8080 (or `python3 viewer.py [port]`, needs pyserial) |
 
 Commands (over USB prefix them with `@`; in `tlog.py` the `@` is optional):
 

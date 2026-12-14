@@ -1,6 +1,6 @@
 #pragma once
 // Speaker test sounds through the head board's MAX98357A (I2S1: DIN GPIO4, BCLK GPIO5, LRC GPIO6).
-// The I2S channel is enabled only while a sound plays (robot_wiring.md: no I2S clocks into an unpowered amp).
+// The I2S channel is enabled only while a sound plays (no I2S clocks into an unpowered amp).
 
 // Creates the I2S channel and the player task. Plays nothing.
 void audio_init();

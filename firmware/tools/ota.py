@@ -5,7 +5,7 @@ same Wi-Fi as the robot.
     python3 tools/ota.py                        # newest build/xiao_face.bin, finds the robot by mDNS
     python3 tools/ota.py path/to/xiao_face.bin  # a given file
     python3 tools/ota.py --gh                   # download xiao_face.bin from the GitHub release "fw-latest" (needs gh)
-    python3 tools/ota.py --host tahnnybot-7c94  # pick the robot when several are on the network
+    python3 tools/ota.py --host tahnnybot-xxxx  # pick the robot when several are on the network
 
 Flow: main app (/status app=main) -> POST /updater -> the robot reboots into the updater (factory partition)
 -> POST /ota with the file -> the updater writes ota_0 and boots it -> wait for the new version.

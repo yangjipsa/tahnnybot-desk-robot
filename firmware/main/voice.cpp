@@ -198,7 +198,7 @@ esp_err_t voice_start()
     // stacks in PSRAM: neither task writes flash, and internal RAM is nearly used up by AFE + Wi-Fi + camera
     xTaskCreatePinnedToCoreWithCaps(feed_task, "mic_feed", 4096, nullptr, 6, nullptr, 1, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
     xTaskCreatePinnedToCoreWithCaps(detect_task, "voice", 10240, nullptr, 5, nullptr, 1, MALLOC_CAP_SPIRAM | MALLOC_CAP_8BIT);
-    ESP_LOGI(TAG, "listening: \"Tahnny\" = photo question%s, \"Jarvis\" = question (%s)",
+    ESP_LOGI(TAG, "listening: \"Tahnny\"%s and \"Jarvis\" = question (%s)",
              tahnny_ok ? "" : " (MODEL FAILED)", wn_ask);
     return ESP_OK;
 }

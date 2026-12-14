@@ -1,10 +1,11 @@
 # "Tahnny" wake word (microWakeWord) — training recipe
 
-Output: `face-recognition/main/tahnny.tflite` (streaming int8, 62 KB). Workspace on the Mac: `~/mww` (not in git).
-**2026-09-28: `negative_datasets/` and `features_*` deleted (31 GB) at the owner's request.** Kept: env, clips, augmentation
-audio, trained model (3.9 GB). Before retraining: re-download the 4 negative sets from HF `kahrendt/microwakeword`
-(~9 GB zips, extract into `negative_datasets/`) and re-run `build_features.py` for both clip sets.
-Spelling `tonnie` = the pronunciation the owner picked ("Tonnie", close to the Korean name Tahn-i). Synthetic voices only (no recordings yet).
+Output: `firmware/main/tahnny.tflite` (streaming int8, 62 KB). Work folder: `~/mww` (any folder; not part of this
+repository). Needs about 40 GB of free disk space while training (negative sets ~9 GB zipped, features ~31 GB).
+The model file is for non-commercial use only, because of the augmentation audio licences (see `THIRD_PARTY.md`).
+Spelling `tonnie` = the pronunciation we picked ("Tonnie", close to the Korean name Tahn-i). Synthetic voices only.
+`generate_samples.py` comes from piper-sample-generator; `build_features.py`, `make_config.py` and
+`prep_augment_data.py` are in this folder.
 
 ## Environment (`~/mww/env`, conda python 3.10)
 - microWakeWord (kahrendt, Apache-2.0) clone, `pip install -e`; torch/torchaudio **2.11** (2.14 torchaudio segfaults),

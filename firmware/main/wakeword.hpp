@@ -1,5 +1,5 @@
 #pragma once
-// Custom "Tahnny" wake word: microWakeWord streaming int8 model (trained in ~/mww, see CLAUDE.md) run with
+// Custom "Tahnny" wake word: microWakeWord streaming int8 model (training recipe: wakeword/README.md) run with
 // TFLite Micro on the same 16 kHz audio the ESP-SR AFE hands out.
 #include <stddef.h>
 #include <stdint.h>

@@ -28,7 +28,7 @@ not public: if you would like the boards or the files, write to making.yangjipsa
 
 | Folder | Contents | Licence |
 |---|---|---|
-| firmware/ | ESP-IDF app (main) + updater app (factory partition) + host tools | MIT |
+| firmware/ | ESP-IDF app (main) + updater app (factory partition) + host tools | MIT (except the wake-word model and the font, see THIRD_PARTY.md) |
 | wakeword/ | how the "Tahnny" model was trained | MIT |
 | 3d/ | case v3 and frame STL files | CC BY-NC-SA 4.0 |
 | docs/ | hardware spec, assembly guide, development environment | MIT |
@@ -53,7 +53,8 @@ Requirements: ESP-IDF 5.5, a XIAO ESP32S3 Sense (8 MB flash, 8 MB PSRAM). Full s
 
 ```
 cd firmware
-IDF_DIR=~/esp/esp-idf-v5.5 ./idf.sh build
+./idf.sh build              # main app (IDF_DIR=/path/to/esp-idf if not in ~/esp/esp-idf-v5.5)
+./idf.sh -C updater build   # updater app, needed for the first USB flash
 ```
 
 The flash layout has an updater app in the factory slot and the main app in ota_0, so `idf.py flash` alone is not
