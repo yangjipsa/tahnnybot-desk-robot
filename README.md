@@ -49,6 +49,11 @@ Third-party parts and their licences: `THIRD_PARTY.md`.
 
 ## Build and flash
 
+**No build needed:** the [Releases](https://github.com/yangjipsa/tahnnybot-desk-robot/releases) page has a
+ready-to-flash firmware pack (macOS / Linux / Windows scripts inside) and all printable STL files in one zip.
+
+To build it yourself:
+
 Requirements: ESP-IDF 5.5, a XIAO ESP32S3 Sense (8 MB flash, 8 MB PSRAM). Full set-up: `docs/development.md`.
 
 ```
