@@ -22,5 +22,4 @@ head_frame, head_bracket.
 Reference shapes only (do not print): files starting with `ref_` (boards, XIAO, LCD, bearing).
 The three servos are not included (use the vendor's model of the KPOWER EM3).
 
-Print settings were not recorded for this release. `head_frame.stl` has a few small mesh gaps from the CAD export;
-most slicers repair them automatically.
+Print settings were not recorded for this release. All printed parts are closed (watertight) meshes.
