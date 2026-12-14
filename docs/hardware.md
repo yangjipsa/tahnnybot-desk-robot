@@ -22,22 +22,27 @@ which modules they connect, and the XIAO pin map, so you can rebuild the electro
 
 ## Boards
 
-<p align="center">
-  <img src="images/pcb_head_front.png" width="32%" alt="Head board, front">
-  <img src="images/pcb_head_back.png" width="32%" alt="Head board, back (XIAO side)">
-  <img src="images/pcb_base_top.png" width="32%" alt="Base board">
-</p>
+<table align="center">
+  <tr>
+    <td align="center"><img src="images/pcb_head_front.png" width="380" alt="TahnnyBot HEAD v1 board"></td>
+    <td align="center"><img src="images/pcb_base_top.png" width="380" alt="TahnnyBot BASE v1 board"></td>
+  </tr>
+  <tr>
+    <td align="center"><b>TahnnyBot HEAD v1</b> (head board)</td>
+    <td align="center"><b>TahnnyBot BASE v1</b> (base board)</td>
+  </tr>
+</table>
 
-Head board front, head board back (the XIAO plugs in here, camera facing forward), base board. 4-layer boards, v1.
+Two 4-layer boards, v1. The XIAO plugs into the back of the head board, camera facing forward.
 
 **The board design files (schematics, PCB layout, Gerbers) are not public.** If you would like the boards or the
 design files, please get in touch: making.yangjipsa@gmail.com (or open an issue in this repository). This may be paid.
 
 
-- **Base board** (in the body, under the turntable): USB-C 5 V input, fuse, soft-start power switch, one-point power
+- **TahnnyBot BASE v1 - base board** (in the body, under the turntable): USB-C 5 V input, fuse, soft-start power switch, one-point power
   split into three branches (servos / XIAO / amplifier), servo bus connector with bulk capacitors, 6-wire cable up to
   the head.
-- **Head board** (behind the face): XIAO on sockets (camera facing forward), single-wire servo bus driver
+- **TahnnyBot HEAD v1 - head board** (behind the face): XIAO on sockets (camera facing forward), single-wire servo bus driver
   (TX/RX buffer with direction control), MAX98357A amplifier + speaker connector, LCD connector, button.
 - **Neck cable** (6 wires): 5 V for the XIAO, GND, 5 V for the amplifier, GND, servo data, GND. Servo current never
   goes through the head.
