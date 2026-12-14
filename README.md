@@ -1,8 +1,9 @@
 # TahnnyBot — a cat-shaped AI desk robot
 
 <p align="center">
-  <img src="docs/images/tahnnybot_with_tahn.jpg" width="420" alt="TahnnyBot next to Tahn, the cat it is modelled on">
-  <img src="docs/images/tahnnybot_front.jpg" width="315" alt="TahnnyBot on a desk">
+  <img src="docs/images/tahnnybot_motion.gif" height="300" alt="TahnnyBot smiling, turning and tilting its head">
+  <img src="docs/images/tahnnybot_with_tahn.jpg" height="300" alt="TahnnyBot next to Tahn, the cat it is modelled on">
+  <img src="docs/images/tahnnybot_front.jpg" height="300" alt="TahnnyBot on a desk">
 </p>
 
 TahnnyBot is a small desk robot modelled on our cat Tahn. Call "Tahnny!" (the cat's Korean name, 탄이, said "tah-nee") and it chimes, listens to your question,
