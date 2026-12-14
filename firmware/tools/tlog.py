@@ -4,7 +4,7 @@
     python3 tools/tlog.py                      # follow the log (Ctrl+C to stop)
     python3 tools/tlog.py -g expr              # only lines containing "expr"
     python3 tools/tlog.py -c "EXPR thr 0.5"    # send one command (same as "@EXPR thr 0.5" over USB), then follow
-    python3 tools/tlog.py --host tahnnybot-7610
+    python3 tools/tlog.py --host tahnnybot-xxxx
 
 While following, type a command and press Enter to send it (e.g. SND beep, TRACK off, EXPR thr 0.6).
 """

@@ -11,7 +11,8 @@ your face with a 3-servo neck.
 
 This repository is release **v1.0** (2026-11): firmware, wake-word training recipe and printable 3D files.
 The two custom circuit boards are shown in `docs/hardware.md` with their spec and the pin map. Their design files are
-not public: if you would like the boards or the files, open an issue to get in touch (this may be paid).
+not public: if you would like the boards or the files, write to making.yangjipsa@gmail.com or open an issue
+(this may be paid).
 
 ## What it does
 
@@ -30,13 +31,22 @@ not public: if you would like the boards or the files, open an issue to get in t
 | firmware/ | ESP-IDF app (main) + updater app (factory partition) + host tools | MIT |
 | wakeword/ | how the "Tahnny" model was trained | MIT |
 | 3d/ | case v3 and frame STL files | CC BY-NC-SA 4.0 |
-| docs/ | hardware spec and pin map | MIT |
+| docs/ | hardware spec, assembly guide, development environment | MIT |
 
 Third-party parts and their licences: `THIRD_PARTY.md`.
 
+## Documents
+
+| Document | Contents |
+|---|---|
+| [docs/assembly.md](docs/assembly.md) | building the robot: frame, servos, wiring, case |
+| [docs/development.md](docs/development.md) | development environment: ESP-IDF set-up, build, first flash, Wi-Fi updates, commands |
+| [docs/hardware.md](docs/hardware.md) | modules, boards, XIAO pin map |
+| [3d/README.md](3d/README.md) | the 3D files: case and frame parts |
+
 ## Build and flash
 
-Requirements: ESP-IDF 5.5, a XIAO ESP32S3 Sense (8 MB flash, 8 MB PSRAM).
+Requirements: ESP-IDF 5.5, a XIAO ESP32S3 Sense (8 MB flash, 8 MB PSRAM). Full set-up: `docs/development.md`.
 
 ```
 cd firmware

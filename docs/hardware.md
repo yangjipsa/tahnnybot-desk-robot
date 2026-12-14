@@ -18,7 +18,7 @@ which modules they connect, and the XIAO pin map, so you can rebuild the electro
 | USB-C power input, 5 V 3 A | 1 | power only; the XIAO's own USB-C is for flashing |
 | Slide switch | 1 | power |
 | Block magnets 10 x 5 x 3 mm | 14 | case: head 3 pairs, body 4 pairs |
-| M2.5 screws | some | head front to bracket (from the back), frame to case bottom |
+| Screws M2 / M2.5 / M3 | some | sizes per joint in [assembly.md](assembly.md) |
 
 ## Boards
 
@@ -31,7 +31,7 @@ which modules they connect, and the XIAO pin map, so you can rebuild the electro
 Head board front, head board back (the XIAO plugs in here, camera facing forward), base board. 4-layer boards, v1.
 
 **The board design files (schematics, PCB layout, Gerbers) are not public.** If you would like the boards or the
-design files, please get in touch by opening an issue in this repository. This may be paid.
+design files, please get in touch: making.yangjipsa@gmail.com (or open an issue in this repository). This may be paid.
 
 
 - **Base board** (in the body, under the turntable): USB-C 5 V input, fuse, soft-start power switch, one-point power
