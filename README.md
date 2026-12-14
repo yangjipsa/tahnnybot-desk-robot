@@ -5,7 +5,7 @@
   <img src="docs/images/tahnnybot_front.jpg" width="315" alt="TahnnyBot on a desk">
 </p>
 
-TahnnyBot is a small desk robot modelled on our cat Tahn. Call "Tahnny!" and it chimes, listens to your question,
+TahnnyBot is a small desk robot modelled on our cat Tahn. Call "Tahnny!" (the cat's Korean name, 탄이, said "tah-nee") and it chimes, listens to your question,
 answers on its round face and out loud, and can take a photo to answer questions about what it sees. It follows
 your face with a 3-servo neck.
 

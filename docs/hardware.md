@@ -53,46 +53,14 @@ On these v1 boards the LCD connector does not follow the 7-pin module's order, s
 Lessons from our first boards: match every off-board connector to the real module's pin order before ordering, and
 keep the servo power branch separate from the XIAO branch.
 
-## Before first use (head board)
+## Board set-up sheet
 
-- **XIAO sockets:** the XIAO outline is printed on the side of the head board that faces the LCD (the "XIAO side").
-  Solder the two 1 x 7 female headers on that side, then plug the XIAO in matching the outline, **USB-C toward the
-  top edge** of the board. Check the 5V and GND pins against the silkscreen before the first power-on.
-- **Camera and antenna:** the XIAO ESP32S3 Sense comes with a camera/microphone board and a small Wi-Fi antenna.
-  Clip the camera board onto the XIAO and connect the antenna to the XIAO's U.FL socket (Wi-Fi is weak without it);
-  stick the antenna flat inside the head.
-- **JP1 "5V LINK"** (2-pin header with a jumper cap): **fitted** = the XIAO is powered by the robot. Keep it fitted.
-  You can still connect a computer to the XIAO's USB-C at the same time (a diode keeps the two supplies apart). If the
-  computer does not detect the XIAO while the robot is switched on, remove JP1 while you work over USB.
-- **JP2** (3-pad solder jumper next to the amplifier) sets the amplifier gain. Leave it open (9 dB); the firmware's
-  volume limit is set for this.
+Boards ordered from us come with a set-up sheet: XIAO socket side and orientation, jumper settings, connector pin
+order and how to wire the LCD and neck cables. The basics:
 
-## Connectors
-
-Pin 1 is the first pin of each row printed on the board silkscreen.
-
-| Connector | Board | Type | Pins in order |
-|---|---|---|---|
-| J1 | base | USB-C | 5 V power in only (no data) |
-| J2 "SERVO" | base | 3-pin 1.25 mm, to the first EM3 | 1 GND, 2 5V, 3 DATA |
-| J3 (neck) | base | JST PH 2.0 mm, 6 pins | 5VX (5 V for the XIAO), G, 5VA (5 V for the amplifier), G, DAT (servo data), G |
-| J3 (neck) | head | JST PH 2.0 mm, 6 pins | 5V, G, 5VA, G, DAT, G - same order, cable pin 1 to pin 1 |
-| J4 "LCD" | head | JST PH 2.0 mm, 8 pins | 3V3, GND, SCL, SDA, 3V3, DC, CS, NC |
-| J6 "SPK" | head | JST PH 2.0 mm, 2 pins | speaker +, speaker - |
-| SW2 "BTN" | head | push button | read by the firmware (setup mode: hold 5 s) |
-
-LCD cable (v1 boards), by signal name:
-
-| Head board J4 | LCD module pin |
-|---|---|
-| 1 3V3 | VCC |
-| 2 GND | GND |
-| 3 SCL | SCL |
-| 4 SDA | SDA |
-| 5 3V3 | RST (held high) |
-| 6 DC | DC |
-| 7 CS | CS |
-| 8 NC | - (not connected) |
+- The XIAO plugs into the side of the head board that faces the LCD, USB-C toward the top edge.
+- Connect the Wi-Fi antenna that comes with the XIAO ESP32S3 Sense and put it inside the head.
+- Keep the jumper JP1 ("5V LINK") on the head board fitted.
 
 ## XIAO pin map (all 11 pins used)
 

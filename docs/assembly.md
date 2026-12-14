@@ -32,7 +32,7 @@ to clean axle holes, and a computer with the firmware tools ([development.md](de
 Order of work:
 
 1. Print all parts ([printing.md](printing.md)), clean the holes.
-2. Prepare the head board: XIAO headers, antenna, jumper JP1 ([hardware.md](hardware.md), "Before first use").
+2. Prepare the head board: XIAO headers, antenna, jumper JP1 (board set-up sheet; basics in [hardware.md](hardware.md)).
    Make the cables (section 8).
 3. Flash the firmware once over USB ([development.md](development.md)).
 4. Set the servo IDs and centre the servos (section 2).
@@ -126,8 +126,8 @@ the whole neck. Expect roughly +-60 deg yaw, about 15 deg nod and tilt in normal
 
 1. **head_bracket** prints as two parts: join the lower part to the upper part (2 x M2.5 x 10 from below), then
    screw the bracket onto `head_frame` (4 x M2.5 x 6 from below through the head frame).
-2. **XIAO ESP32S3 Sense** (with its camera board clipped on and the Wi-Fi antenna connected, see
-   [hardware.md](hardware.md)) into the sockets on the XIAO side of the head board, USB-C toward the top edge.
+2. **XIAO ESP32S3 Sense** (with its camera board clipped on and the Wi-Fi antenna connected) into the sockets on
+   the XIAO side of the head board, USB-C toward the top edge. Put the antenna inside the head.
    Do not insert a microSD card (its pins are used by the LCD).
 3. **Head board** into the bracket with the XIAO side facing the front (the camera looks out through the face),
    4 x M2.5 x 8.
@@ -145,7 +145,7 @@ the whole neck. Expect roughly +-60 deg yaw, about 15 deg nod and tilt in normal
 |---|---|---|---|
 | Servo bus (3 wires) | base board servo connector | ID 1 -> ID 2 -> ID 3 | the servos' own chain cables; leave the last connector of ID 3 empty |
 | Neck cable (6 wires, about 220 mm) | base board J3 | head board J3 | pin 1 to pin 1 ... pin 6 to pin 6 (5 V XIAO, GND, 5 V amplifier, GND, servo data, GND). Plan the route past the turntable before fitting the chassis and leave slack for the yaw turn |
-| LCD (7 wires, about 55 mm) | head board J4 (JST PH 2.0, 8 pins) | LCD module (2.54 mm header) | on v1 boards the order differs from the module: wire it by signal name, table in [hardware.md](hardware.md) |
+| LCD (7 wires, about 55 mm) | head board J4 (JST PH 2.0, 8 pins) | LCD module (2.54 mm header) | on v1 boards the order differs from the module: wire it by signal name as shown in the board set-up sheet |
 | Speaker (2 wires) | head board | speaker | either polarity works |
 
 **Before the first power-on**, check the neck cable with a multimeter: pin 1 on one end must connect to pin 1 on the
