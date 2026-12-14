@@ -78,7 +78,7 @@ def main():
     path = a.bin
     if a.gh:
         d = tempfile.mkdtemp(prefix="tahnny_ota_")
-        subprocess.run(["gh", "release", "download", "fw-latest", "-R", os.environ.get("TAHNNY_REPO", "OWNER/TahnnyBot"),
+        subprocess.run(["gh", "release", "download", "fw-latest", "-R", os.environ.get("TAHNNY_REPO", "yangjipsa/tahnnybot-desk-robot"),
                         "-p", "xiao_face.bin", "-D", d], check=True)
         path = os.path.join(d, "xiao_face.bin")
     data = open(path, "rb").read()
