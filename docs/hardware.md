@@ -20,7 +20,19 @@ which modules they connect, and the XIAO pin map, so you can rebuild the electro
 | Block magnets 10 x 5 x 3 mm | 14 | case: head 3 pairs, body 4 pairs |
 | M2.5 screws | some | head front to bracket (from the back), frame to case bottom |
 
-## Boards (spec only)
+## Boards
+
+<p align="center">
+  <img src="images/pcb_head_front.png" width="32%" alt="Head board, front">
+  <img src="images/pcb_head_back.png" width="32%" alt="Head board, back (XIAO side)">
+  <img src="images/pcb_base_top.png" width="32%" alt="Base board">
+</p>
+
+Head board front, head board back (the XIAO plugs in here, camera facing forward), base board. 4-layer boards, v1.
+
+**The board design files (schematics, PCB layout, Gerbers) are not public.** If you would like the boards or the
+design files, please get in touch by opening an issue in this repository. This may be paid.
+
 
 - **Base board** (in the body, under the turntable): USB-C 5 V input, fuse, soft-start power switch, one-point power
   split into three branches (servos / XIAO / amplifier), servo bus connector with bulk capacitors, 6-wire cable up to
@@ -30,6 +42,7 @@ which modules they connect, and the XIAO pin map, so you can rebuild the electro
 - **Neck cable** (6 wires): 5 V for the XIAO, GND, 5 V for the amplifier, GND, servo data, GND. Servo current never
   goes through the head.
 
+On these v1 boards the LCD connector does not follow the 7-pin module's order, so the LCD cable is wired crossed.
 Lessons from our first boards: match every off-board connector to the real module's pin order before ordering, and
 keep the servo power branch separate from the XIAO branch.
 

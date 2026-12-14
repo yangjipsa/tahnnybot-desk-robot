@@ -10,7 +10,8 @@ answers on its round face and out loud, and can take a photo to answer questions
 your face with a 3-servo neck.
 
 This repository is release **v1.0** (2026-11): firmware, wake-word training recipe and printable 3D files.
-The custom circuit boards are not published; see `docs/hardware.md` for the board spec and pin map.
+The two custom circuit boards are shown in `docs/hardware.md` with their spec and the pin map. Their design files are
+not public: if you would like the boards or the files, open an issue to get in touch (this may be paid).
 
 ## What it does
 
