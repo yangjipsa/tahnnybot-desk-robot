@@ -5,6 +5,11 @@ All files are STL in millimetres, Z up, in one shared coordinate system: load th
 
 ## case_v3/ (printed shell, the version on our robot)
 
+<p align="center"><img src="../docs/images/case_open.png" width="80%" alt="Case opened around the frame: back halves left, front halves right"></p>
+
+Back halves (left) and front halves (right) around the frame. Front and back are held together by magnets; the body
+is screwed to base_plate from below, the head front to head_bracket from behind.
+
 | File | Part |
 |---|---|
 | 01_head_front.stl | head front with ears; screws to the head bracket |
@@ -43,4 +48,4 @@ Reference shapes only (do not print): files starting with `ref_` (base board, he
 show where the bought parts sit. The three servos are not included (use the vendor's model of the KPOWER EM3).
 Step-by-step assembly, screws and servo set-up: `docs/assembly.md`.
 
-Print settings were not recorded for this release. All printed parts are closed (watertight) meshes.
+Print settings and orientation: `docs/printing.md`. All printed parts are closed (watertight) meshes.

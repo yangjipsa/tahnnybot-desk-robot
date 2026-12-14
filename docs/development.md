@@ -97,6 +97,7 @@ Commands (over USB prefix them with `@`; in `tlog.py` the `@` is optional):
 
 | Command | Does |
 |---|---|
+| `SERVO scan`, `SERVO id N` | list the servo IDs on the bus / give the ONE connected servo ID N (assembly guide, section 2) |
 | `TRACK on / off / center` | face tracking on / off (off = go to centre, then release the servos) / back to centre |
 | `TRACK yaw -1`, `TRACK pitch -1`, `TRACK roll -1` | flip a direction if the head moves the wrong way |
 | `TRACK speed 0.7`, `TRACK gain 0.5` | slower / gentler tracking |

@@ -105,6 +105,7 @@ static int s_yaw_dir = -1;    // 2026-11-02: +1 turned the body away from the fa
 static int s_pitch_dir = 1;   // flip with "@TRACK pitch -1" if the head nods away
 static bool s_present[4];
 static std::atomic<bool> s_ready{false};
+static std::atomic<int> s_admin{0}, s_admin_arg{0}; // "@SERVO scan | id N", run by the servo task
 
 // ---- bus ----
 
@@ -216,6 +217,81 @@ static void bus_init()
     uart_set_rx_timeout(BUS, 3);
 }
 
+// ---- set-up commands ("@SERVO ...", 2026-12-14) ----
+// New EM3 servos all ship as ID 1. "@SERVO id N" gives the ONE servo on the bus a new ID (saved in the servo):
+// FLASH_SW (0x2E) is raised around the ID write (0x07), otherwise the servo forgets it at the next power-on.
+// Same steps as the nanoDuck EM3 tools that set the IDs of our robot.
+#define A_ID       0x07
+#define A_FLASH_SW 0x2E
+
+static int scan_bus(int *ids, int max)
+{
+    int n = 0;
+    for (int id = 0; id <= 20; id++)
+        if (ping(id)) {
+            if (n < max) ids[n] = id;
+            n++;
+        }
+    return n;
+}
+
+static bool setup_servos(int *last);
+
+static void admin_poll(int *last)
+{
+    int what = s_admin.exchange(0);
+    if (!what) return;
+    int ids[8], n = scan_bus(ids, 8);
+    char list[48] = "";
+    for (int i = 0, k = 0; i < n && i < 8; i++) k += snprintf(list + k, sizeof(list) - k, " %d", ids[i]);
+    if (what == 1) {
+        ESP_LOGI(TAG, "SERVO scan: %d servo(s) answer, IDs:%s", n, n ? list : " none");
+        return;
+    }
+    int to = s_admin_arg;
+    if (n != 1) {
+        ESP_LOGW(TAG, "SERVO id %d: %d servos answer (IDs:%s). Connect exactly ONE servo to set its ID.", to, n,
+                 n ? list : " none");
+        return;
+    }
+    int from = ids[0];
+    if (from == to) {
+        ESP_LOGI(TAG, "SERVO id %d: the servo already has ID %d", to, to);
+        return;
+    }
+    uint8_t on = 1, off = 0, nid = (uint8_t)to;
+    write_reg(from, A_FLASH_SW, &on, 1); // also releases the torque
+    vTaskDelay(pdMS_TO_TICKS(50));
+    write_reg(from, A_ID, &nid, 1); // no reply after an ID change
+    vTaskDelay(pdMS_TO_TICKS(100));
+    write_reg(to, A_FLASH_SW, &off, 1);
+    vTaskDelay(pdMS_TO_TICKS(20));
+    if (ping(to))
+        ESP_LOGI(TAG, "SERVO id: ID %d -> %d done (saved). Power-cycle and run \"@SERVO scan\" to confirm.", from, to);
+    else
+        ESP_LOGW(TAG, "SERVO id: ID %d does not answer after the change - run \"@SERVO scan\"", to);
+    setup_servos(last);
+}
+
+void servo_admin(const char *a)
+{
+    while (*a == ' ') a++;
+    if (!strncmp(a, "scan", 4)) {
+        s_admin_arg = 0;
+        s_admin = 1;
+    } else if (!strncmp(a, "id", 2)) {
+        int to = atoi(a + 2);
+        if (to < 1 || to > 20) {
+            ESP_LOGW(TAG, "SERVO id N: N = 1..20 (TahnnyBot uses 1 yaw, 2 right neck, 3 left neck)");
+            return;
+        }
+        s_admin_arg = to;
+        s_admin = 2;
+    } else {
+        ESP_LOGI(TAG, "SERVO scan | id N   (id: connect exactly one servo)");
+    }
+}
+
 // ---- servo task ----
 
 static bool setup_servos(int *last)
@@ -264,6 +340,7 @@ static void servo_task(void *)
 {
     int last[4] = {0, CENTRE, CENTRE, CENTRE};
     for (int tries = 0; !setup_servos(last); tries++) { // servo rail may come on later
+        admin_poll(last); // ID set-up works before any servo answers on 1..3
         if (tries == 3) eye_show_text("No reply from\nthe servos\nCheck SW1 power\nand the cables", "._.");
         vTaskDelay(pdMS_TO_TICKS(2000));
     }
@@ -289,6 +366,7 @@ static void servo_task(void *)
     TickType_t wake = xTaskGetTickCount();
     while (true) {
         vTaskDelayUntil(&wake, pdMS_TO_TICKS(1000 / RATE_HZ));
+        admin_poll(last);
         int64_t now = esp_timer_get_time();
         float ry = 0, rp = 0, rr = 0; // remaining error to cover, deg
         if (now < s_hold_until) { // photo countdown: freeze (no chasing the last error, no "face lost" recentring)

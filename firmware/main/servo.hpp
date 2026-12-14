@@ -16,5 +16,8 @@ void servo_hold(int ms);
 // gain <0..2> | (empty = status). roll 0 = don't copy head tilts.
 void servo_cmd(const char *args);
 
+// Host command "@SERVO ...": scan (which IDs answer) | id N (give the ONE connected servo ID N, saved).
+void servo_admin(const char *args);
+
 // A quick double nod on top of tracking (~0.8 s), e.g. when the person smiles.
 void servo_nod();

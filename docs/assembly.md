@@ -25,25 +25,18 @@ Directions in this guide: **front** = the side the face looks at, **right / left
 
 ## 1. Parts and tools
 
-Printed parts: everything in `3d/frame/` except the `ref_` files, and the five files in `3d/case_v3/`.
-Bought parts and modules: see `docs/hardware.md` (XIAO ESP32S3 Sense, round GC9A01 LCD, 3 x KPOWER EM3 servos,
-6806-2RS bearing, 20 mm speaker, 14 block magnets 10 x 5 x 3 mm, button, the two boards or your own wiring).
+Everything to buy and print, including every screw: [bom.md](bom.md). Print settings and orientation:
+[printing.md](printing.md). Tools: small Phillips / hex drivers, pliers for M3 nuts, soldering iron, a 3.2 mm drill bit
+to clean axle holes, and a computer with the firmware tools ([development.md](development.md)).
 
-Hole sizes as modelled, to choose screws (we used self-tapping screws into plastic):
+Order of work:
 
-| Joint | Hole in the model | Screw |
-|---|---|---|
-| U-joint pitch and roll axes (center_link, cross_cube, head_frame) | 3.2 mm | M3, used as the axle |
-| Push-rod balls to crank and to head_frame ears | 3.2 mm, counterbore on the crank | M3 |
-| Crank to the servo horn (4 holes) | 2.3 mm | M2 |
-| yaw_coupler to the yaw servo horn (4 holes, countersunk) | 2.1 mm | M2 countersunk |
-| yaw_coupler to neck_chassis (4 holes) | 3.2 mm / pilot 2.8 mm | M3 |
-| center_link to the post of neck_chassis (cross hole) | 2.3 mm | M2 |
-| Base board to base_plate | 2.3 mm, counterbore | M2 |
-| Case head front to head_bracket wings (from behind) | pilot 2.1 mm | M2.5 x 8-10 |
-| Servos into their pockets | - | the screws that come with the EM3 |
-
-Tools: small Phillips / hex drivers, soldering iron (cables), a computer with the firmware tools (`docs/development.md`).
+1. Print all parts ([printing.md](printing.md)), clean the holes.
+2. Solder the XIAO headers, make the cables (section 8).
+3. Flash the firmware once over USB ([development.md](development.md)).
+4. Set the servo IDs and centre the servos (section 2).
+5. Build the frame (sections 3-7), wire it (section 8), test it (section 9).
+6. Close the case (section 10), then set up Wi-Fi and the API key ([setup.md](setup.md)).
 
 ## 2. Before you start: servo IDs and centre position
 
@@ -55,16 +48,26 @@ The firmware talks to the servos by ID on one bus:
 | 2 | neck, right | neck_chassis, right side |
 | 3 | neck, left | neck_chassis, left side |
 
-New servos usually share the same ID. Give each one its ID **before assembly**, one servo at a time on the bus,
-with KPOWER's setup tool. Label them.
+**Every new EM3 ships as ID 1**, so give each servo its ID before assembly, **one servo at a time** (with several on
+the bus they would all take the new ID). The robot firmware does this itself:
+
+1. Flash the firmware ([development.md](development.md)), put the XIAO on the head board, connect the head and base
+   boards with the neck cable, and plug **one** servo into the base board servo connector.
+2. Power the robot (base USB-C, switch ON) and connect the computer to the XIAO's USB-C.
+3. Send the commands with `tahnny_cmd.py` (replace the port with yours, e.g. `COM5` on Windows):
+
+   ```
+   python3 tahnny_cmd.py /dev/cu.usbmodemXXXX "@SERVO scan"     # -> "1 servo(s) answer, IDs: 1"
+   python3 tahnny_cmd.py /dev/cu.usbmodemXXXX "@SERVO id 2"     # this servo becomes ID 2 (saved in the servo)
+   ```
+
+4. Label the servo, unplug it, plug in the next one and repeat (`@SERVO id 3`). The yaw servo can stay ID 1.
+5. Finally connect all three in a chain and check: `@SERVO scan` should answer `IDs: 1 2 3`.
 
 Every horn, the coupler and the cranks must be fitted with the servo at its **centre position (150 deg)**,
-because the firmware treats 150 deg as "looking straight ahead". Two ways to get there:
-
-- KPOWER's setup tool: move each servo to 150 deg.
-- With the robot firmware: connect the three servos and the boards (section 8), power on, and send `TRACK off`
-  (see `docs/development.md`, "Logs and commands"). The servos go to centre and then release. Do not turn the
-  output shafts by hand afterwards.
+because the firmware treats 150 deg as "looking straight ahead". With all three servos connected, power on and send
+`@TRACK off`: the servos drive to the centre and then release. Do not turn the output shafts by hand afterwards,
+fit the parts as described below in this position. `@TRACK on` resumes normal operation.
 
 ## 3. Base and yaw turntable
 
@@ -126,6 +129,9 @@ the whole neck. Expect roughly +-60 deg yaw, about 15 deg nod and tilt in normal
 
 ## 8. Wiring
 
+<p align="center"><img src="images/wiring.png" width="80%" alt="Wiring overview"></p>
+
+
 | Cable | From | To | Notes |
 |---|---|---|---|
 | Servo bus (3 wires) | base board servo connector | ID 1 -> ID 2 -> ID 3 | the servos' own chain cables; leave the last connector of ID 3 empty |
@@ -146,6 +152,9 @@ Building without our boards: follow the XIAO pin map and the module list in `doc
 5. Watch the full range once (turn, nod, tilt) for rubbing cables or rods before closing the case.
 
 ## 10. Case
+
+<p align="center"><img src="images/case_open.png" width="80%" alt="Case opened around the frame"></p>
+
 
 1. Press the magnets into the case pockets (head 3 pairs, body 4 pairs). **Check that each facing pair attracts
    before pressing it in.** The pockets hold the magnets without glue.

@@ -110,6 +110,8 @@ static void host_line(char *line)
         ESP_LOGI(TAG, "EXPR smile threshold %.2f", s_smile_thr);
     } else if (strncmp(line, "SND", 3) == 0) { // "@SND beep [Hz] [ms] | scale | chirp | vol 0..100" (speaker test)
         audio_cmd(line + 3);
+    } else if (strncmp(line, "SERVO", 5) == 0) { // "@SERVO scan | id N" (servo ID set-up)
+        servo_admin(line + 5);
     } else if (strncmp(line, "TRACK", 5) == 0) { // "@TRACK on|off|center|yaw -1|pitch -1|gain 0.3" (servo face tracking)
         servo_cmd(line + 5);
     } else if (sscanf(line, "FACE %15s %d", name, &ms) >= 1) {

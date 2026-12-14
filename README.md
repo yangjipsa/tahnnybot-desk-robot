@@ -39,7 +39,10 @@ Third-party parts and their licences: `THIRD_PARTY.md`.
 
 | Document | Contents |
 |---|---|
+| [docs/bom.md](docs/bom.md) | bill of materials: modules, servos, bearing, magnets, every screw, cables, tools |
+| [docs/printing.md](docs/printing.md) | print settings and part orientation |
 | [docs/assembly.md](docs/assembly.md) | building the robot: frame, servos, wiring, case |
+| [docs/setup.md](docs/setup.md) | first setup: Gemini API key, Wi-Fi, settings page |
 | [docs/development.md](docs/development.md) | development environment: ESP-IDF set-up, build, first flash, Wi-Fi updates, commands |
 | [docs/hardware.md](docs/hardware.md) | modules, boards, XIAO pin map |
 | [3d/README.md](3d/README.md) | the 3D files: case and frame parts |
@@ -58,7 +61,7 @@ enough: use `tools/make_usb_pack.sh <dir>` and the generated `flash.sh` for the 
 `python3 tools/ota.py --host <robot address>` for Wi-Fi updates on the same network.
 
 First boot: the robot opens a Wi-Fi access point "TahnnyBot-Setup-XXXX". Join it with a phone and enter your Wi-Fi
-and your own Gemini API key. Keys are stored only on the robot.
+and your own Gemini API key. Keys are stored only on the robot. Step by step: [docs/setup.md](docs/setup.md).
 
 ## Known limits (v1.0)
 

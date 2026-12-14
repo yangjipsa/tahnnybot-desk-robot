@@ -6,6 +6,8 @@ which modules they connect, and the XIAO pin map, so you can rebuild the electro
 
 ## Modules
 
+Full list with quantities, screws, cables and tools: [bom.md](bom.md).
+
 | Part | Qty | Notes |
 |---|---|---|
 | Seeed Studio XIAO ESP32S3 **Sense** | 1 | camera (OV3660 on our units) and PDM microphone are on the Sense board |
