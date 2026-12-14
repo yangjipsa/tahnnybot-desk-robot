@@ -41,7 +41,7 @@ static char hostname[20], ip_str[16] = "-";
 static const esp_partition_t *ota0;
 static esp_timer_handle_t wait_timer;
 static volatile bool uploading = false;
-static char why[48] = "";
+static char why[96] = "";
 
 // ---------------- main app slot ----------------
 static bool main_valid(esp_app_desc_t *d)
